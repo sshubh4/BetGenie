@@ -1,6 +1,6 @@
-// main.ts
+"use client";
+import React, { useState, useMemo } from 'react';
 
-// 1) Define an interface for each “pick”:
 interface Pick {
   id: number;
   sport: string;
@@ -11,7 +11,6 @@ interface Pick {
   date: string; // ISO string (e.g., "2024-04-25")
 }
 
-// 2) Detailed info text (identical for every card)
 const detailedInfoText: string = `
 Straight Pick (Winner)
 Example: "Manchester United to win"
@@ -51,7 +50,6 @@ Multiple predictions bundled together (higher risk/reward)
 Example: "Lakers win + Over 210.5 total points"
 `;
 
-// 3) The raw data for picks
 const picks: Pick[] = [
   {
     id: 1,
@@ -136,19 +134,10 @@ const picks: Pick[] = [
   },
 ];
 
-// 4) Grab references to all the filter inputs and the container
-const sportFilter = document.getElementById("sportFilter") as HTMLSelectElement;
-const dateFilter = document.getElementById("dateFilter") as HTMLInputElement;
-const oddsMin = document.getElementById("oddsMin") as HTMLInputElement;
-const oddsMax = document.getElementById("oddsMax") as HTMLInputElement;
-const clearFiltersBtn = document.getElementById("clearFilters") as HTMLButtonElement;
-const picksGrid = document.getElementById("picksGrid") as HTMLElement;
-
-// 5) Helper: format a date string into “Apr 25, 2024” (US)
 function formatDate(isoDate: string): string {
   const dateObj = new Date(isoDate);
   if (isNaN(dateObj.getTime())) {
-    return isoDate; // leave invalid dates as-is
+    return isoDate;
   }
   return dateObj.toLocaleDateString("en-US", {
     year: "numeric",
@@ -157,115 +146,184 @@ function formatDate(isoDate: string): string {
   });
 }
 
-// 6) Create one card (returns an HTMLElement with all event listeners wired up)
-function createCard(pick: Pick): HTMLElement {
-  const card = document.createElement("section");
-  card.className = "bg-[#0a163d] rounded-md p-5 border border-[#1a2a5a] cursor-pointer select-none";
-  card.setAttribute("data-sport", pick.sport);
-  card.setAttribute("data-date", pick.date);
-  card.setAttribute("data-odds", pick.odds.toString());
+const PickCard: React.FC<{ pick: Pick }> = ({ pick }) => {
+  const [expanded, setExpanded] = useState(false);
 
-  // Build inner HTML (you could also use createElement + appendChild, but innerHTML is fine here)
-  card.innerHTML = `
-    <span class="text-xs font-semibold text-[#5a8cf4] uppercase tracking-wide">${pick.sport}</span>
-    <h2 class="font-bold text-white text-lg mt-1 mb-2">${pick.title}</h2>
-    <p class="text-white text-sm mb-4"><strong>AI predicts:</strong> ${pick.prediction}</p>
-    <div class="flex justify-between text-xs text-[#8a8a8a] mb-2">
-      <div>
-        <p class="font-semibold text-white">Confidence</p>
-        <p>${pick.confidence} %</p>
+  return (
+    <div
+      className="bg-[#0a163d] rounded-md p-5 border border-[#1a2a5a] cursor-pointer select-none"
+      data-sport={pick.sport}
+      data-date={pick.date}
+      data-odds={pick.odds.toString()}
+    >
+      <span className="text-xs font-semibold text-[#5a8cf4] uppercase tracking-wide">
+        {pick.sport}
+      </span>
+      <h2 className="font-bold text-white text-lg mt-1 mb-2">{pick.title}</h2>
+      <p className="text-white text-sm mb-4">
+        <strong>AI predicts:</strong> {pick.prediction}
+      </p>
+      <div className="flex justify-between text-xs text-[#8a8a8a] mb-2">
+        <div>
+          <p className="font-semibold text-white">Confidence</p>
+          <p>{pick.confidence} %</p>
+        </div>
+        <div>
+          <p className="font-semibold text-white">Odds</p>
+          <p>{pick.odds.toFixed(2)}</p>
+        </div>
+        <div>
+          <p className="font-semibold text-white">Date/Time</p>
+          <p>{formatDate(pick.date)}</p>
+        </div>
       </div>
-      <div>
-        <p class="font-semibold text-white">Odds</p>
-        <p>${pick.odds.toFixed(2)}</p>
-      </div>
-      <div>
-        <p class="font-semibold text-white">Date/Time</p>
-        <p>${formatDate(pick.date)}</p>
-      </div>
+      <button
+        onClick={(e) => {
+          e.stopPropagation();
+          setExpanded(!expanded);
+        }}
+        className="text-[#5a8cf4] font-semibold text-sm focus:outline-none flex items-center"
+      >
+        {expanded ? (
+          <>
+            Show Less <span className="ml-1">▴</span>
+          </>
+        ) : (
+          <>
+            Show More <span className="ml-1">▾</span>
+          </>
+        )}
+      </button>
+      {expanded && (
+        <div className="mt-3 text-[#a0a0a0] text-sm whitespace-pre-line">
+          {detailedInfoText}
+        </div>
+      )}
     </div>
-    <button aria-label="Expand details" class="expandBtn text-[#5a8cf4] font-semibold text-sm focus:outline-none">
-      Show More <i class="fas fa-chevron-down ml-1"></i>
-    </button>
-    <div class="expandedContent mt-3 text-[#a0a0a0] text-sm hidden whitespace-pre-line">
-      <p>${detailedInfoText}</p>
-    </div>
-  `;
+  );
+};
 
-  // 7) Wire up the “Show More / Show Less” toggle
-  const expandBtn = card.querySelector(".expandBtn") as HTMLButtonElement;
-  const expandedContent = card.querySelector(".expandedContent") as HTMLElement;
+const AiPicks: React.FC = () => {
+  const [sportFilter, setSportFilter] = useState<string>("all");
+  const [dateFilter, setDateFilter] = useState<string>("");
+  const [oddsMin, setOddsMin] = useState<string>("");
+  const [oddsMax, setOddsMax] = useState<string>("");
 
-  expandBtn.addEventListener("click", (e: MouseEvent) => {
-    e.stopPropagation();
-    if (expandedContent.classList.contains("hidden")) {
-      expandedContent.classList.remove("hidden");
-      expandBtn.innerHTML = 'Show Less <i class="fas fa-chevron-up ml-1"></i>';
-    } else {
-      expandedContent.classList.add("hidden");
-      expandBtn.innerHTML = 'Show More <i class="fas fa-chevron-down ml-1"></i>';
+  const sportsOptions = useMemo(
+    () => ["all", ...Array.from(new Set(picks.map((p) => p.sport)))],
+    []
+  );
+
+  const filteredPicks = useMemo(() => {
+    let result = picks.slice();
+
+    if (sportFilter !== "all") {
+      result = result.filter((p) => p.sport === sportFilter);
     }
-  });
+    if (dateFilter) {
+      result = result.filter((p) => p.date === dateFilter);
+    }
+    const minVal = parseFloat(oddsMin);
+    if (!isNaN(minVal)) {
+      result = result.filter((p) => p.odds >= minVal);
+    }
+    const maxVal = parseFloat(oddsMax);
+    if (!isNaN(maxVal)) {
+      result = result.filter((p) => p.odds <= maxVal);
+    }
+    return result;
+  }, [sportFilter, dateFilter, oddsMin, oddsMax]);
 
-  return card;
-}
+  return (
+    <div className="p-6">
+      {/* Filters */}
+      <div className="mb-6 grid grid-cols-1 md:grid-cols-4 gap-4">
+        {/* Sport Filter */}
+        <div>
+          <label className="block text-sm font-medium text-white mb-1">
+            Sport
+          </label>
+          <select
+            className="w-full bg-[#0a163d] border border-[#1a2a5a] text-white rounded-md p-2"
+            value={sportFilter}
+            onChange={(e) => setSportFilter(e.target.value)}
+          >
+            {sportsOptions.map((s) => (
+              <option key={s} value={s}>
+                {s}
+              </option>
+            ))}
+          </select>
+        </div>
 
-// 8) Render an array of Pick objects into the grid
-function renderCards(cards: Pick[]): void {
-  picksGrid.innerHTML = "";
-  if (cards.length === 0) {
-    picksGrid.innerHTML = `<p class="text-center text-[#8a8a8a] col-span-full">
-      No picks match the filter criteria.
-    </p>`;
-    return;
-  }
-  for (const pick of cards) {
-    picksGrid.appendChild(createCard(pick));
-  }
-}
+        {/* Date Filter */}
+        <div>
+          <label className="block text-sm font-medium text-white mb-1">
+            Date
+          </label>
+          <input
+            type="date"
+            className="w-full bg-[#0a163d] border border-[#1a2a5a] text-white rounded-md p-2"
+            value={dateFilter}
+            onChange={(e) => setDateFilter(e.target.value)}
+          />
+        </div>
 
-// 9) Filtering logic (sport, date, odds range)
-function filterPicks(): void {
-  let filtered = picks.slice(); // copy
+        {/* Odds Min */}
+        <div>
+          <label className="block text-sm font-medium text-white mb-1">
+            Odds Min
+          </label>
+          <input
+            type="number"
+            step="0.01"
+            className="w-full bg-[#0a163d] border border-[#1a2a5a] text-white rounded-md p-2"
+            value={oddsMin}
+            onChange={(e) => setOddsMin(e.target.value)}
+          />
+        </div>
 
-  // Sport filter
-  if (sportFilter.value !== "all") {
-    filtered = filtered.filter((p) => p.sport === sportFilter.value);
-  }
+        {/* Odds Max */}
+        <div>
+          <label className="block text-sm font-medium text-white mb-1">
+            Odds Max
+          </label>
+          <input
+            type="number"
+            step="0.01"
+            className="w-full bg-[#0a163d] border border-[#1a2a5a] text-white rounded-md p-2"
+            value={oddsMax}
+            onChange={(e) => setOddsMax(e.target.value)}
+          />
+        </div>
+      </div>
 
-  // Date filter
-  if (dateFilter.value) {
-    filtered = filtered.filter((p) => p.date === dateFilter.value);
-  }
+      <div className="mb-6">
+        <button
+          onClick={() => {
+            setSportFilter("all");
+            setDateFilter("");
+            setOddsMin("");
+            setOddsMax("");
+          }}
+          className="bg-[#5a8cf4] text-white px-4 py-2 rounded-md"
+        >
+          Clear Filters
+        </button>
+      </div>
 
-  // Odds range
-  const minVal = parseFloat(oddsMin.value);
-  const maxVal = parseFloat(oddsMax.value);
-  if (!isNaN(minVal)) {
-    filtered = filtered.filter((p) => p.odds >= minVal);
-  }
-  if (!isNaN(maxVal)) {
-    filtered = filtered.filter((p) => p.odds <= maxVal);
-  }
+      {/* Picks Grid */}
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+        {filteredPicks.length === 0 ? (
+          <p className="text-center text-[#8a8a8a] col-span-full">
+            No picks match the filter criteria.
+          </p>
+        ) : (
+          filteredPicks.map((pick) => <PickCard key={pick.id} pick={pick} />)
+        )}
+      </div>
+    </div>
+  );
+};
 
-  renderCards(filtered);
-}
-
-// 10) Attach event listeners to all filters + “Clear Filters” button
-sportFilter.addEventListener("change", filterPicks);
-dateFilter.addEventListener("change", filterPicks);
-oddsMin.addEventListener("input", filterPicks);
-oddsMax.addEventListener("input", filterPicks);
-
-clearFiltersBtn.addEventListener("click", () => {
-  sportFilter.value = "all";
-  dateFilter.value = "";
-  oddsMin.value = "";
-  oddsMax.value = "";
-  renderCards(picks);
-});
-
-// 11) On initial load, just render all cards
-document.addEventListener("DOMContentLoaded", () => {
-  renderCards(picks);
-});
+export default AiPicks;
