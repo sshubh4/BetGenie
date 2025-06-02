@@ -3,15 +3,23 @@
 import React, { useState } from 'react';
 import { Bars3Icon, XMarkIcon } from '@heroicons/react/24/outline';
 import Logo from '../../images/genielogo.png';
+import { useRouter } from 'next/navigation';
+import { useAppDispatch } from '@/store/hooks';
+import { openModal, ModalType } from '@/store/modalSlice';
 //#FDEFD7  #FAD6A5
 const Navbar: React.FC = () => {
   const [isOpen, setIsOpen] = useState(false);
+  const dispatch = useAppDispatch();
+  const handleOpenModal = (type: ModalType, payload: any = null) => {
+    dispatch(openModal({ type, payload }));
+  };
+  const router = useRouter();
   const navigation = [
-    "Dashboard",
-    "AIPicks",
-    "Discrepencies",
-    "Safe Bets",
-    "History"
+    { name: "Dashboard", href: "/" },
+    { name: "AIPicks",  href: "/aipicks" },
+    { name: "Discrepencies", href: "/errors" },
+    { name: "SafePicks", href: "/safepicks" },
+    { name: "History", href: "/history" },
   ]
   return (
     <nav className="top-0 w-full bg-champagne shadow-lg z-50">
@@ -29,11 +37,10 @@ const Navbar: React.FC = () => {
           <div className="hidden md:flex space-x-8">
             {navigation.map((text) => (
               <a
-                key={text}
-                href={`#${text.toLowerCase()}`}
-                className="text-black text-weight-400 hover:text-indigo-200 px-3 py-2 rounded-md text-lg font-medium transition-colors"
-              >
-                {text}
+                key={text.name}
+                className="daniel text-weight-400 hover:text-indigo-200 px-3 py-2 rounded-md text-lg font-medium transition-colors"
+              onClick={()=>router.push(text.href)}>
+                {text.name}
               </a>
             ))}
           </div>
@@ -43,6 +50,7 @@ const Navbar: React.FC = () => {
             <a
               href="#get-started"
               className="ml-4 inline-flex items-center px-5 py-2 rounded-md bg-white text-indigo-600 hover:bg-indigo-50 font-medium transition"
+              onClick={()=>handleOpenModal("login")}
             >
               Login
             </a>
@@ -77,6 +85,7 @@ const Navbar: React.FC = () => {
             <a
               href="#get-started"
               className="block text-indigo-600 bg-white px-3 py-2 rounded-md text-base font-medium text-center hover:bg-indigo-50 transition"
+              onClick={()=>handleOpenModal("login")}
             >
               Login
             </a>

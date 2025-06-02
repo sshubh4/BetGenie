@@ -1,7 +1,7 @@
 @import "tailwindcss";
 
 :root {
-  --background: #FEF8EE;
+  --background: #85f211;
   --foreground: #171717;
 }
 
@@ -14,7 +14,9 @@
 
 @media (prefers-color-scheme: dark) {
   :root {
-    --background: #FEF8EE;
+    --background:radial-gradient(circle at 50% 30%, #163080, #0a132a 80%);
+
+
     --foreground: #ededed;
   }
 }
@@ -26,11 +28,23 @@ body {
 }
 
 .bg-champagne{
-  background: 	#FAD6A5;
+  background:  linear-gradient(90deg, #0a132a, #0e1a3b);
+
 }
 .bg-textColor{
-  color: #FDEFD7;
+  color: #ebc480;
 }
 .bg-darkblue{
   background:rgb(2,10,36);
+}
+.daniel {
+  color:#ffe7a0; 
+}
+
+.disc_header{
+  color:#ffe7a0;
+}
+
+.trans{
+color: #fff8dc;
 }

@@ -1,6 +1,10 @@
+
 import type { Metadata } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
 import "./globals.css";
+import Navbar from "@/components/navigation/navbar";
+import ModalContainer from "@/components/modals/modalcontroller";
+import { ReduxProvider } from "@/store/ReduxProvider";
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -27,7 +31,11 @@ export default function RootLayout({
       <body
         className={`${geistSans.variable} ${geistMono.variable} antialiased`}
       >
-        {children}
+          <ReduxProvider>
+            <Navbar/>
+            <ModalContainer />
+            {children}
+          </ReduxProvider>
       </body>
     </html>
   );
