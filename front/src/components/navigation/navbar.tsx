@@ -22,48 +22,55 @@ const Navbar: React.FC = () => {
     { name: "History", href: "/history" },
   ]
   return (
-    <nav className="top-0 w-full bg-champagne shadow-lg z-50">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="flex items-center justify-between h-16">
+    <nav className="top-0 w-full bg-[#101624] shadow-lg z-50 rounded-b-2xl border-b border-[#232b3e]">
+      <div className="max-w-7xl mx-auto px-6 sm:px-8 lg:px-12">
+        <div className="flex items-center justify-between h-20">
           {/* Logo */}
-          <div className="items-center justify-center flex flex-shrink-0 gap-2">
-            <img src={Logo.src} width={50}/>
-            <a href="/" className="text-white text-2xl font-bold">
-              BetGenie
+          <div className="flex items-center gap-3 flex-shrink-0">
+            <img src={Logo.src} width={44} height={44} className="rounded-full bg-[#181f32] p-1"/>
+            <a href="/" className="text-primary text-2xl font-extrabold tracking-tight" style={{letterSpacing: '0.01em'}}>
+              Bet Genie
             </a>
           </div>
 
           {/* Desktop Links */}
-          <div className="hidden md:flex space-x-8">
+          <div className="hidden md:flex space-x-6 ml-10">
             {navigation.map((text) => (
               <a
                 key={text.name}
-                className="daniel text-weight-400 hover:text-indigo-200 px-3 py-2 rounded-md text-lg font-medium transition-colors"
-              onClick={()=>router.push(text.href)}>
+                className="text-[#f5f6fa] hover:text-primary px-3 py-2 rounded-lg text-lg font-medium transition-colors duration-150"
+                onClick={()=>router.push(text.href)}>
                 {text.name}
               </a>
             ))}
           </div>
 
-          {/* CTA Button (Desktop) */}
-          <div className="hidden md:flex">
-            <a
-              href="#get-started"
-              className="ml-4 inline-flex items-center px-5 py-2 rounded-md bg-white text-indigo-600 hover:bg-indigo-50 font-medium transition"
+          {/* Search Bar & CTA */}
+          <div className="hidden md:flex items-center gap-4 ml-auto">
+            <div className="relative">
+              <input
+                type="text"
+                placeholder="Search"
+                className="bg-[#181f32] text-[#f5f6fa] placeholder-[#a0aec0] rounded-lg px-4 py-2 focus:outline-none focus:ring-2 focus:ring-primary border border-[#232b3e] w-44"
+              />
+              <svg className="absolute right-3 top-1/2 -translate-y-1/2 w-5 h-5 text-primary" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+            </div>
+            <button
+              className="btn"
               onClick={()=>handleOpenModal("login")}
             >
               Login
-            </a>
+            </button>
           </div>
 
           {/* Mobile toggle */}
           <div className="flex md:hidden">
             <button
               onClick={() => setIsOpen(!isOpen)}
-              className="inline-flex items-center justify-center p-2 rounded-md text-white hover:text-indigo-200 focus:outline-none"
+              className="inline-flex items-center justify-center p-2 rounded-md text-primary hover:text-[#ffe7a0] focus:outline-none"
               aria-expanded={isOpen}
             >
-              {isOpen ? <XMarkIcon className="h-6 w-6" /> : <Bars3Icon className="h-6 w-6" />}
+              {isOpen ? <XMarkIcon className="h-7 w-7" /> : <Bars3Icon className="h-7 w-7" />}
             </button>
           </div>
         </div>
@@ -71,24 +78,29 @@ const Navbar: React.FC = () => {
 
       {/* Mobile Menu */}
       {isOpen && (
-        <div className="md:hidden bg-gradient-to-r from-indigo-500 to-purple-600">
-          <div className="px-2 pt-2 pb-3 space-y-1 sm:px-3">
-            {["Home", "Features", "Pricing", "About", "Contact"].map((text) => (
+        <div className="md:hidden bg-[#181f32] border-t border-[#232b3e] pb-4 rounded-b-2xl">
+          <div className="px-4 pt-4 space-y-2">
+            {navigation.map((text) => (
               <a
-                key={text}
-                href={`#${text.toLowerCase()}`}
-                className="block text-white hover:text-indigo-200 px-3 py-2 rounded-md text-base font-medium transition-colors"
-              >
-                {text}
+                key={text.name}
+                className="block text-[#f5f6fa] hover:text-primary px-3 py-2 rounded-lg text-base font-medium transition-colors"
+                onClick={()=>{router.push(text.href); setIsOpen(false);}}>
+                {text.name}
               </a>
             ))}
-            <a
-              href="#get-started"
-              className="block text-indigo-600 bg-white px-3 py-2 rounded-md text-base font-medium text-center hover:bg-indigo-50 transition"
-              onClick={()=>handleOpenModal("login")}
+            <div className="mt-2 flex items-center gap-2">
+              <input
+                type="text"
+                placeholder="Search"
+                className="bg-[#232b3e] text-[#f5f6fa] placeholder-[#a0aec0] rounded-lg px-3 py-2 w-full focus:outline-none border border-[#232b3e]"
+              />
+            </div>
+            <button
+              className="btn w-full mt-2"
+              onClick={()=>{handleOpenModal("login"); setIsOpen(false);}}
             >
               Login
-            </a>
+            </button>
           </div>
         </div>
       )}

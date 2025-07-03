@@ -1,8 +1,17 @@
 @import "tailwindcss";
 
 :root {
-  --background: #85f211;
-  --foreground: #171717;
+  --background: #101624;
+  --foreground: #f5f6fa;
+  --primary: #ebc480;
+  --secondary: #232b3e;
+  --card-bg: #181f32;
+  --accent: #ffe7a0;
+  --muted: #2a3147;
+  --success: #86efac;
+  --danger: #f87171;
+  --info: #60a5fa;
+  --font-main: 'Inter', 'Geist', 'Segoe UI', Arial, sans-serif;
 }
 
 @theme inline {
@@ -24,7 +33,76 @@
 body {
   background: var(--background);
   color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  font-family: var(--font-main);
+  margin: 0;
+  padding: 0;
+  min-height: 100vh;
+}
+
+.bg-primary {
+  background: var(--primary);
+}
+.text-primary {
+  color: var(--primary);
+}
+.bg-secondary {
+  background: var(--secondary);
+}
+.bg-card {
+  background: var(--card-bg);
+}
+.text-accent {
+  color: var(--accent);
+}
+.bg-muted {
+  background: var(--muted);
+}
+.text-success {
+  color: var(--success);
+}
+.text-danger {
+  color: var(--danger);
+}
+.text-info {
+  color: var(--info);
+}
+
+.btn {
+  display: inline-block;
+  padding: 0.75rem 1.5rem;
+  border-radius: 0.5rem;
+  font-weight: 600;
+  font-size: 1rem;
+  background: var(--primary);
+  color: #232b3e;
+  border: none;
+  cursor: pointer;
+  transition: background 0.2s;
+}
+.btn.secondary {
+  background: var(--card-bg);
+  color: var(--primary);
+  border: 1px solid var(--primary);
+}
+.btn:hover {
+  background: #ffe7a0;
+}
+
+.card {
+  background: var(--card-bg);
+  border-radius: 1.25rem;
+  box-shadow: 0 2px 16px 0 #00000033;
+  padding: 1.5rem;
+  color: var(--foreground);
+}
+
+::-webkit-scrollbar {
+  width: 8px;
+  background: var(--muted);
+}
+::-webkit-scrollbar-thumb {
+  background: var(--secondary);
+  border-radius: 8px;
 }
 
 .bg-champagne{

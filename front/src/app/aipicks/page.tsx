@@ -1,5 +1,6 @@
 "use client";
 import React, { useState, useMemo } from 'react';
+import genielogo from '@/images/genielogo.png';
 
 interface Pick {
   id: number;
@@ -134,91 +135,75 @@ const picks: Pick[] = [
   },
 ];
 
+// Dummy data for ticker
+const tickerScores = [
+  'Man City 2 - 1 Chelsea',
+  'Lakers 102 - 88 Celtics',
+  'Eagles 24 - 8 Patriots',
+  '+ 10.6 OHT',
+];
+
+// Dummy team logos (replace with real ones as needed)
+const teamLogos: Record<string, string> = {
+  'Manchester United': 'https://upload.wikimedia.org/wikipedia/en/7/7a/Manchester_United_FC_crest.svg',
+  'Chelsea': 'https://upload.wikimedia.org/wikipedia/en/c/cc/Chelsea_FC.svg',
+  'Lakers': 'https://upload.wikimedia.org/wikipedia/commons/3/3c/Los_Angeles_Lakers_logo.svg',
+  'Nets': 'https://upload.wikimedia.org/wikipedia/commons/4/44/Brooklyn_Nets_newlogo.svg',
+  'Suns': 'https://upload.wikimedia.org/wikipedia/en/d/dc/Phoenix_Suns_logo.svg',
+  'Clippers': 'https://upload.wikimedia.org/wikipedia/en/b/bb/Los_Angeles_Clippers_%282015%29.svg',
+  'Real Madrid': 'https://upload.wikimedia.org/wikipedia/en/5/56/Real_Madrid_CF.svg',
+  'Barcelona': 'https://upload.wikimedia.org/wikipedia/en/4/47/FC_Barcelona_%28crest%29.svg',
+  'Heat': 'https://upload.wikimedia.org/wikipedia/en/f/fb/Miami_Heat_logo.svg',
+  'Bucks': 'https://upload.wikimedia.org/wikipedia/en/4/4a/Milwaukee_Bucks_logo.svg',
+  'Arsenal': 'https://upload.wikimedia.org/wikipedia/en/5/53/Arsenal_FC.svg',
+  'Tottenham': 'https://upload.wikimedia.org/wikipedia/en/b/b4/Tottenham_Hotspur.svg',
+  '76ers': 'https://upload.wikimedia.org/wikipedia/en/0/0e/Philadelphia_76ers_logo.svg',
+  'Knicks': 'https://upload.wikimedia.org/wikipedia/en/2/25/New_York_Knicks_logo.svg',
+  'Juventus': 'https://upload.wikimedia.org/wikipedia/commons/1/15/Juventus_FC_2017_logo.svg',
+  'Napoli': 'https://upload.wikimedia.org/wikipedia/commons/2/2d/SSC_Napoli.svg',
+  'Warriors': 'https://upload.wikimedia.org/wikipedia/en/0/01/Golden_State_Warriors_logo.svg',
+  'Nuggets': 'https://upload.wikimedia.org/wikipedia/en/7/76/Denver_Nuggets.svg',
+};
+
 function formatDate(isoDate: string): string {
   const dateObj = new Date(isoDate);
   if (isNaN(dateObj.getTime())) {
     return isoDate;
   }
-  return dateObj.toLocaleDateString("en-US", {
-    year: "numeric",
-    month: "short",
-    day: "numeric",
+  return dateObj.toLocaleDateString('en-US', {
+    year: 'numeric',
+    month: 'short',
+    day: 'numeric',
   });
 }
 
-const PickCard: React.FC<{ pick: Pick }> = ({ pick }) => {
-  const [expanded, setExpanded] = useState(false);
+// Helper to extract team names from title
+function getTeams(title: string) {
+  const vs = title.split(/ vs | v | vs. | - /i);
+  return vs.length === 2 ? vs : [title, ''];
+}
 
-  return (
-    <div
-      className="bg-[#0a163d] rounded-md p-5 border border-[#1a2a5a] cursor-pointer select-none"
-      data-sport={pick.sport}
-      data-date={pick.date}
-      data-odds={pick.odds.toString()}
-    >
-      <span className="text-xs font-semibold text-[#5a8cf4] uppercase tracking-wide">
-        {pick.sport}
-      </span>
-      <h2 className="font-bold text-white text-lg mt-1 mb-2">{pick.title}</h2>
-      <p className="text-white text-sm mb-4">
-        <strong>AI predicts:</strong> {pick.prediction}
-      </p>
-      <div className="flex justify-between text-xs text-[#8a8a8a] mb-2">
-        <div>
-          <p className="font-semibold text-white">Confidence</p>
-          <p>{pick.confidence} %</p>
-        </div>
-        <div>
-          <p className="font-semibold text-white">Odds</p>
-          <p>{pick.odds.toFixed(2)}</p>
-        </div>
-        <div>
-          <p className="font-semibold text-white">Date/Time</p>
-          <p>{formatDate(pick.date)}</p>
-        </div>
-      </div>
-      <button
-        onClick={(e) => {
-          e.stopPropagation();
-          setExpanded(!expanded);
-        }}
-        className="text-[#5a8cf4] font-semibold text-sm focus:outline-none flex items-center"
-      >
-        {expanded ? (
-          <>
-            Show Less <span className="ml-1">▴</span>
-          </>
-        ) : (
-          <>
-            Show More <span className="ml-1">▾</span>
-          </>
-        )}
-      </button>
-      {expanded && (
-        <div className="mt-3 text-[#a0a0a0] text-sm whitespace-pre-line">
-          {detailedInfoText}
-        </div>
-      )}
-    </div>
-  );
-};
+const sportsTabs = [
+  { label: 'NFL', icon: '🏈' },
+  { label: 'Soccer', icon: '⚽' },
+  { label: 'NBA', icon: '🏀' },
+  { label: 'MLB', icon: '⚾' },
+];
+
+const SOCCER_BG =
+  'https://images.unsplash.com/photo-1506744038136-46273834b3fb?auto=format&fit=crop&w=1200&q=80'; // Placeholder soccer bg
 
 const AiPicks: React.FC = () => {
-  const [sportFilter, setSportFilter] = useState<string>("all");
-  const [dateFilter, setDateFilter] = useState<string>("");
-  const [oddsMin, setOddsMin] = useState<string>("");
-  const [oddsMax, setOddsMax] = useState<string>("");
-
-  const sportsOptions = useMemo(
-    () => ["all", ...Array.from(new Set(picks.map((p) => p.sport)))],
-    []
-  );
+  const [sportTab, setSportTab] = useState('All');
+  const [dateFilter, setDateFilter] = useState('');
+  const [oddsMin, setOddsMin] = useState('');
+  const [oddsMax, setOddsMax] = useState('');
+  const [confidence, setConfidence] = useState('');
 
   const filteredPicks = useMemo(() => {
     let result = picks.slice();
-
-    if (sportFilter !== "all") {
-      result = result.filter((p) => p.sport === sportFilter);
+    if (sportTab !== 'All') {
+      result = result.filter((p) => p.sport.toLowerCase() === sportTab.toLowerCase());
     }
     if (dateFilter) {
       result = result.filter((p) => p.date === dateFilter);
@@ -231,96 +216,158 @@ const AiPicks: React.FC = () => {
     if (!isNaN(maxVal)) {
       result = result.filter((p) => p.odds <= maxVal);
     }
+    const confVal = parseFloat(confidence);
+    if (!isNaN(confVal)) {
+      result = result.filter((p) => p.confidence >= confVal);
+    }
     return result;
-  }, [sportFilter, dateFilter, oddsMin, oddsMax]);
+  }, [sportTab, dateFilter, oddsMin, oddsMax, confidence]);
 
   return (
-    <div className="p-6">
-      {/* Filters */}
-      <div className="mb-6 grid grid-cols-1 md:grid-cols-4 gap-4">
-        {/* Sport Filter */}
-        <div>
-          <label className="block text-sm font-medium text-white mb-1">
-            Sport
-          </label>
-          <select
-            className="w-full bg-[#0a163d] border border-[#1a2a5a] text-white rounded-md p-2"
-            value={sportFilter}
-            onChange={(e) => setSportFilter(e.target.value)}
-          >
-            {sportsOptions.map((s) => (
-              <option key={s} value={s}>
-                {s}
-              </option>
-            ))}
-          </select>
+    <div className="relative min-h-screen bg-[#101624] pb-20">
+      {/* Hero Section */}
+      <div className="relative rounded-3xl overflow-hidden mb-8 shadow-xl min-h-[340px] flex items-center max-w-5xl mx-auto border border-[#232b3e]">
+        <img
+          src={SOCCER_BG}
+          alt="Soccer background"
+          className="absolute inset-0 w-full h-full object-cover object-center opacity-60 blur-[2px] scale-105"
+          style={{ zIndex: 1 }}
+        />
+        <div className="absolute inset-0 bg-gradient-to-b from-[#101624cc] to-[#101624ee] z-10" />
+        <div className="relative z-20 px-10 py-16 flex flex-col items-start gap-6 w-full max-w-3xl">
+          <div className="flex items-center gap-3 mb-2">
+            <img src={genielogo.src} alt="Bet Genie" width={48} height={48} className="rounded-full bg-[#181f32] p-1" />
+            <span className="text-primary text-3xl font-extrabold tracking-tight">Bet Genie</span>
+          </div>
+          <h1 className="text-5xl md:text-6xl font-extrabold text-white leading-tight mb-2" style={{lineHeight: '1.1'}}>Today's AI-Powered<br/>Betting Picks</h1>
+          <p className="text-xl text-[#c7c9d3] max-w-xl mb-4 font-medium">Unlock accurate predictions backed by real-time stats and machine learning.</p>
+          <div className="flex gap-4 mt-2">
+            <button className="btn text-lg px-8 py-3 shadow-lg" style={{boxShadow: '0 2px 16px #ebc48044'}}>View Today's Picks</button>
+            <button className="btn secondary text-lg px-8 py-3 border-2 border-primary text-primary bg-transparent hover:bg-primary/10">See Confidence Stats</button>
+          </div>
         </div>
+      </div>
 
-        {/* Date Filter */}
-        <div>
-          <label className="block text-sm font-medium text-white mb-1">
-            Date
-          </label>
+      {/* Main Content Container */}
+      <div className="max-w-5xl mx-auto px-4">
+        {/* Tabs & Filters */}
+        <div className="bg-card rounded-2xl px-6 py-4 flex flex-wrap items-center gap-4 mb-8 shadow min-h-[64px] border border-[#232b3e]">
+          {/* Sports Tabs */}
+          <div className="flex gap-2">
+            {sportsTabs.map(tab => (
+              <button
+                key={tab.label}
+                className={`flex items-center gap-2 px-5 py-2 rounded-full font-semibold text-base transition border-2 shadow-sm ${sportTab === tab.label ? 'bg-primary text-[#232b3e] border-primary' : 'bg-[#181f32] text-[#f5f6fa] border-[#232b3e] hover:bg-primary/20'}`}
+                onClick={() => setSportTab(tab.label)}
+                style={{ minWidth: 90 }}
+              >
+                <span className="text-xl">{tab.icon}</span>
+                {tab.label}
+              </button>
+            ))}
+          </div>
+          {/* Date Picker */}
           <input
             type="date"
-            className="w-full bg-[#0a163d] border border-[#1a2a5a] text-white rounded-md p-2"
+            className="bg-[#181f32] text-[#f5f6fa] border border-[#232b3e] rounded-lg px-3 py-2 focus:outline-none"
             value={dateFilter}
-            onChange={(e) => setDateFilter(e.target.value)}
+            onChange={e => setDateFilter(e.target.value)}
           />
-        </div>
-
-        {/* Odds Min */}
-        <div>
-          <label className="block text-sm font-medium text-white mb-1">
-            Odds Min
-          </label>
+          {/* Odds Min */}
           <input
             type="number"
             step="0.01"
-            className="w-full bg-[#0a163d] border border-[#1a2a5a] text-white rounded-md p-2"
+            placeholder="Min Odds"
+            className="bg-[#181f32] text-[#f5f6fa] border border-[#232b3e] rounded-lg px-3 py-2 w-24 focus:outline-none"
             value={oddsMin}
-            onChange={(e) => setOddsMin(e.target.value)}
+            onChange={e => setOddsMin(e.target.value)}
           />
-        </div>
-
-        {/* Odds Max */}
-        <div>
-          <label className="block text-sm font-medium text-white mb-1">
-            Odds Max
-          </label>
+          {/* Odds Max */}
           <input
             type="number"
             step="0.01"
-            className="w-full bg-[#0a163d] border border-[#1a2a5a] text-white rounded-md p-2"
+            placeholder="Max Odds"
+            className="bg-[#181f32] text-[#f5f6fa] border border-[#232b3e] rounded-lg px-3 py-2 w-24 focus:outline-none"
             value={oddsMax}
-            onChange={(e) => setOddsMax(e.target.value)}
+            onChange={e => setOddsMax(e.target.value)}
           />
+          {/* Confidence Dropdown */}
+          <select
+            className="bg-[#181f32] text-[#f5f6fa] border border-[#232b3e] rounded-lg px-3 py-2 focus:outline-none"
+            value={confidence}
+            onChange={e => setConfidence(e.target.value)}
+          >
+            <option value="">Concludence</option>
+            <option value="60">60%+</option>
+            <option value="70">70%+</option>
+            <option value="80">80%+</option>
+          </select>
+          {/* Odds Label */}
+          <span className="ml-auto text-[#a0aec0] text-base font-semibold">Odds</span>
+        </div>
+
+        {/* Picks Grid */}
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-2 gap-8">
+          {filteredPicks.length === 0 ? (
+            <p className="text-center text-[#8a8a8a] col-span-full">No picks match the filter criteria.</p>
+          ) : (
+            filteredPicks.map((pick) => {
+              const [teamA, teamB] = getTeams(pick.title);
+              return (
+                <div key={pick.id} className="card relative overflow-hidden p-6 flex flex-col gap-3 min-h-[260px] shadow-xl border border-[#232b3e]">
+                  {/* HOT PICK badge */}
+                  {pick.confidence >= 80 && (
+                    <div className="absolute top-4 right-4 bg-primary text-[#232b3e] px-3 py-1 rounded-full text-xs font-bold flex items-center gap-1 shadow">
+                      <span>★</span> HOT PICK
+                    </div>
+                  )}
+                  {/* Model Accuracy badge */}
+                  <div className="absolute top-4 left-4 bg-[#232b3e] text-primary px-3 py-1 rounded-full text-xs font-bold flex items-center gap-1 shadow">
+                    <span>Model Accuracy:</span> 87%
+                  </div>
+                  <div className="flex items-center gap-4 mb-2">
+                    <img src={teamLogos[teamA] || genielogo.src} alt={teamA} className="w-10 h-10 rounded-full bg-[#181f32] border-2 border-[#232b3e] object-contain" />
+                    <span className="text-lg font-bold text-white">{teamA}</span>
+                    <span className="text-[#a0aec0] font-bold text-xl">vs</span>
+                    <span className="text-lg font-bold text-white">{teamB}</span>
+                    <img src={teamLogos[teamB] || genielogo.src} alt={teamB} className="w-10 h-10 rounded-full bg-[#181f32] border-2 border-[#232b3e] object-contain" />
+                  </div>
+                  <div className="mb-2">
+                    <span className="text-accent font-semibold">Pick:</span>
+                    <span className="ml-2 text-success font-bold text-lg">{pick.prediction}</span>
+                    <span className="ml-4 text-primary font-semibold text-base">{pick.confidence}%</span>
+                  </div>
+                  {/* Confidence Bar */}
+                  <div className="mb-2">
+                    <div className="w-full h-2 bg-muted rounded-full overflow-hidden">
+                      <div
+                        className="h-2 bg-success rounded-full transition-all"
+                        style={{ width: `${pick.confidence}%` }}
+                      />
+                    </div>
+                  </div>
+                  <div className="flex justify-between items-center mt-auto pt-2">
+                    <div>
+                      <span className="block text-xs text-[#a0aec0]">Odds</span>
+                      <span className="text-lg font-bold text-white">{pick.odds.toFixed(2)}</span>
+                    </div>
+                    <div>
+                      <span className="block text-xs text-[#a0aec0]">Date</span>
+                      <span className="text-lg font-bold text-white">{formatDate(pick.date)}</span>
+                    </div>
+                  </div>
+                </div>
+              );
+            })
+          )}
         </div>
       </div>
 
-      <div className="mb-6">
-        <button
-          onClick={() => {
-            setSportFilter("all");
-            setDateFilter("");
-            setOddsMin("");
-            setOddsMax("");
-          }}
-          className="bg-[#5a8cf4] text-white px-4 py-2 rounded-md"
-        >
-          Clear Filters
-        </button>
-      </div>
-
-      {/* Picks Grid */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-        {filteredPicks.length === 0 ? (
-          <p className="text-center text-[#8a8a8a] col-span-full">
-            No picks match the filter criteria.
-          </p>
-        ) : (
-          filteredPicks.map((pick) => <PickCard key={pick.id} pick={pick} />)
-        )}
+      {/* Bottom Ticker */}
+      <div className="fixed bottom-0 left-0 w-full bg-[#181f32] border-t border-[#232b3e] py-2 px-6 flex items-center gap-8 text-primary text-sm font-semibold z-50 shadow-ticker">
+        {tickerScores.map((score, idx) => (
+          <span key={idx} className="whitespace-nowrap">{score}</span>
+        ))}
       </div>
     </div>
   );
