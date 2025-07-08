@@ -1,0 +1,15 @@
+# root-level ignores
+.env
+bin/
+*.log
+
+# catch any front|frontend modules/build folders
+front/node_modules/
+front/.next/
+front/out/
+front/build/
+# or, if your folder is called 'frontend'
+frontend/node_modules/
+frontend/.next/
+frontend/out/
+frontend/build/
