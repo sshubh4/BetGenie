@@ -15,6 +15,13 @@ func Init() error {
     if err != nil {
         return err
     }
+    if err := db.AutoMigrate(
+        &models.User{},
+        &models.CreditCard{},
+        &models.Pick{},
+    ); err != nil {
+        return err
+    }
     DB = db
-    return DB.AutoMigrate(&models.User{}, &models.CreditCard{}, &models.Pick{})
+    return nil
 }

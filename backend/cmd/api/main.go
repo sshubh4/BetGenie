@@ -1,37 +1,44 @@
+// cmd/api/main.go
 package main
 
 import (
+    "log"
+
     "github.com/gin-gonic/gin"
     "github.com/jswax/BetGenie/internal/config"
     "github.com/jswax/BetGenie/internal/db"
     "github.com/jswax/BetGenie/internal/handlers"
+    "github.com/jswax/BetGenie/internal/services"
 )
 
 func main() {
-    // Load environment variables
     if err := config.Load(); err != nil {
-        panic("failed to load .env")
+        log.Fatalf("Error loading .env: %v", err)
     }
-
-    // Initialize DB connection
     if err := db.Init(); err != nil {
-        panic("db init failed: " + err.Error())
+        log.Fatalf("Error initializing database: %v", err)
+    }
+    services.InitSupabase()
+
+    router := gin.Default()
+
+    // Public routes
+    router.GET("/health", handlers.Health)
+    router.POST("/auth/signup", handlers.SignUp)
+    router.POST("/auth/login", handlers.Login)
+    router.GET("/auth/verify", handlers.VerifyEmail)
+
+    // Protected routes
+    api := router.Group("/api", handlers.RequireAuth())
+    {
+        api.GET("/user", handlers.GetProfile)
+        api.PUT("/user", handlers.UpdateProfile)
+        api.GET("/picks", handlers.ListPicks)
+        api.POST("/picks", handlers.CreatePick)
     }
 
-    r := gin.Default()
-
-    // Auth routes
-    auth := r.Group("/auth")
-    auth.POST("/signup", handlers.SignUp)
-    auth.POST("/login", handlers.Login)
-    auth.GET("/verify", handlers.VerifyEmail)
-
-    // Protected API routes
-    api := r.Group("/api", handlers.RequireAuth())
-    api.GET("/user", handlers.GetProfile)
-    api.PUT("/user", handlers.UpdateProfile)
-    api.POST("/picks", handlers.CreatePick)
-    api.GET("/picks", handlers.ListPicks)
-
-    r.Run(":" + config.Get("PORT"))
+    port := config.Get("PORT")
+    if err := router.Run(":" + port); err != nil {
+        log.Fatalf("Server failed to start: %v", err)
+    }
 }
