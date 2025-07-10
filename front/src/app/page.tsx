@@ -295,5 +295,3 @@ const BetGenieDashboard = () => {
 };
 
 export default BetGenieDashboard;
-
-
