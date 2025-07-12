@@ -28,7 +28,7 @@ const Navbar: React.FC = () => {
           {/* Logo */}
           <div className="flex items-center gap-3 flex-shrink-0">
             <img src={Logo.src} width={44} height={44} className="rounded-full bg-[#181f32] p-1"/>
-            <a href="/" className="text-primary text-2xl font-extrabold tracking-tight" style={{letterSpacing: '0.01em'}}>
+            <a href="/" className="text-primary text-2xl font-extrabold tracking-tight cursor-pointer" style={{letterSpacing: '0.01em'}}>
               Bet Genie
             </a>
           </div>
@@ -38,7 +38,7 @@ const Navbar: React.FC = () => {
             {navigation.map((text) => (
               <a
                 key={text.name}
-                className="text-[#f5f6fa] hover:text-primary px-3 py-2 rounded-lg text-lg font-medium transition-colors duration-150"
+                className="text-[#a0aec0] hover:text-white px-3 py-2 rounded-lg text-lg font-medium transition-colors duration-150 cursor-pointer"
                 onClick={()=>router.push(text.href)}>
                 {text.name}
               </a>
@@ -83,7 +83,7 @@ const Navbar: React.FC = () => {
             {navigation.map((text) => (
               <a
                 key={text.name}
-                className="block text-[#f5f6fa] hover:text-primary px-3 py-2 rounded-lg text-base font-medium transition-colors"
+                className="block text-[#a0aec0] hover:text-white px-3 py-2 rounded-lg text-base font-medium transition-colors cursor-pointer"
                 onClick={()=>{router.push(text.href); setIsOpen(false);}}>
                 {text.name}
               </a>
