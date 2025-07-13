@@ -6,6 +6,8 @@ import { useAppSelector, useAppDispatch } from "@/store/hooks";
 import { closeModal } from "@/store/modalSlice";
 import LoginModal from "./loginmodal";
 import SignupModal from "./signupmodal";
+import ProfileModal from "./profilemodal";
+import NotificationsModal from "./notificationsmodal";
 
 export default function ModalContainer() {
   const modalType = useAppSelector((state) => state.modal.modalType);
@@ -22,6 +24,12 @@ export default function ModalContainer() {
       break;
     case "signup":
       ModalContent = <SignupModal />;
+      break;
+    case "profile":
+      ModalContent = <ProfileModal />;
+      break;
+    case "notifications":
+      ModalContent = <NotificationsModal />;
       break;
     default:
       ModalContent = null;
