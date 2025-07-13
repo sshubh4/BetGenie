@@ -1,68 +1,81 @@
+import requests
+from bs4 import BeautifulSoup
+import pandas as pd
 from selenium import webdriver
+from selenium.webdriver.common.by import By
 from selenium.webdriver.chrome.service import Service
 from selenium.webdriver.chrome.options import Options
-from selenium.webdriver.common.by import By
-from selenium.webdriver.support.ui import WebDriverWait
-from selenium.webdriver.support import expected_conditions as EC
-import pandas as pd
-from selenium.webdriver.common.action_chains import ActionChains
+import time
 
-# Configure ChromeDriver
+# --- CONFIG ---
+
+seasons = [2025]
+chrome_driver_path = r"C:\Users\Owner\Documents\chromedriver.exe"  # Update if needed
+
+# --- SETUP SELENIUM ---
+
 chrome_options = Options()
-chrome_options.add_argument("--headless")  # Enable headless mode
+chrome_options.add_argument("--headless")
 chrome_options.add_argument("--disable-gpu")
-chrome_options.add_argument("--ignore-certificate-errors")
 chrome_options.add_argument("--log-level=3")
-chrome_options.add_argument(
-    "user-agent=Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/91.0.4472.124 Safari/537.36"
-)
-chrome_options.add_argument("--disable-web-security")
-chrome_options.add_argument("--allow-running-insecure-content")
-
-service = Service(r"C:\Users\jorda\Documents\Projects\chromedriver.exe")
-driver = webdriver.Chrome(service=service, options=chrome_options)
-
-# Open URL
-url = "https://www.oddsshark.com/nba/odds"
-driver.get(url)
-
-# Wait for the 'Total' button and click it
-total_button = WebDriverWait(driver, 10).until(
-    EC.element_to_be_clickable((By.CSS_SELECTOR, "button[data-key='total']"))
-)
-ActionChains(driver).click(total_button).perform()
+driver = webdriver.Chrome(service=Service(chrome_driver_path), options=chrome_options)
 
 
-games_data=[]
-boxes = driver.find_elements(By.CLASS_NAME, "odds--group__events-container.basketball")[0]
-teams = boxes.find_elements(By.CLASS_NAME, "participant-name")
-for i in range(0,len(teams),2):
-    away = teams[i].text.strip()
-    home = teams[i + 1].text.strip()
-    if 'LA' in home:
-        home = home.replace('LA', '').strip()
-    if 'LA' in away:
-        away = away.replace('LA', '').strip()
-    games_data.append({
-        "away_team": away,
-        "home_team": home,
-        "over": None,  # Placeholder for later
-        "under": None  # Placeholder for later
-    })
-# Step 3: Extract Over/Under information and add it to the respective game
-totals = boxes.find_elements(By.CSS_SELECTOR, ".best-odds .odds-total > div:first-child")  # Locate all total odds elements
-counter = 0
-for game in games_data:
-    game["over"] = totals[counter].text.strip()
-    counter+=1
-    game["under"] = totals[counter].text.strip()
-    counter+=1
-# Locate all games
-for game in games_data:
-    print(game)
+def click_button_and_get_html(url):
+    driver.get(url)
+    time.sleep(3)
 
+    # Example: click a button by visible text (adjust if needed)
+    try:
+        # Replace this selector with whatever button you need
+        button = driver.find_element(By.XPATH, '//button[contains(text(), "Show More")]')
+        button.click()
+        print("✅ Button clicked.")
+        time.sleep(2)
+    except Exception as e:
+        print("⚠️ Button not found or couldn't be clicked:", e)
+
+    # Return page HTML after interaction
+    return driver.page_source
+
+
+def scrape(season):
+    all_data = []
+    headers = []
+    url = f"https://www.fangraphs.com/roster-resource/injury-report?groupby=all&timeframe=current&season={season}"
+
+    # Use Selenium to click button, get HTML, then parse with BS4
+    page_html = click_button_and_get_html(url)
+    html_soup = BeautifulSoup(page_html, "html.parser")
+
+    tables = html_soup.find_all("table")
+    if not tables:
+        print("No tables found on the page.")
+        return
+
+    if len(tables) <= 9:
+        print("Table 9 does not exist.")
+        return
+
+    table = tables[9]  # Get the 10th table
+
+    if not headers:
+        header_elems = table.find_all("th")
+        headers = [h.get_text(strip=True) for h in header_elems]
+
+    rows = table.find_all("tr")[1:]  # Skip header
+    for row in rows:
+        cols = [col.get_text(strip=True) for col in row.find_all("td")]
+        if cols:
+            all_data.append(cols)
+
+    df = pd.DataFrame(all_data, columns=headers)
+    df.to_csv(f"injury_report_{season}.csv", index=False)
+    print(f"✅ Saved injury report for {season}")
+
+
+# Run it
+for s in seasons:
+    scrape(s)
 
 driver.quit()
-
-df = pd.DataFrame(games_data)
-df.to_csv("todays_schedule.csv" ,index=False)
