@@ -93,7 +93,12 @@ mlb_team_map = {
     "LAD": "Los Angeles Dodgers",
     "MIA": "Miami Marlins",
     "HOU": "Houston Astros",
-    "KC": "Kansas City Royals"
+    "KC": "Kansas City Royals",
+    "PIT": "Pittsburgh Pirates",
+    "SD": "San Diego Padres",
+    "SF": "San Francisco Giants",
+    "NYY": "New York Yankees",
+    "OAK": "Oakland Athletics",
 }
 seasons = [2021,2022,2023,2024,2025]
 
