@@ -89,38 +89,13 @@ def extract_table_data(driver):
 
 
 mlb_team_map = {
-    "ARI": "Arizona Diamondbacks",
-    "ATL": "Atlanta Braves",
-    "BAL": "Baltimore Orioles",
-    "BOS": "Boston Red Sox",
-    "CHC": "Chicago Cubs",
-    "CWS": "Chicago White Sox",
-    "CIN": "Cincinnati Reds",
-    "CLE": "Cleveland Guardians",
-    "COL": "Colorado Rockies",
-    "DET": "Detroit Tigers",
-    "HOU": "Houston Astros",
-    "KC": "Kansas City Royals",
     "LAA": "Los Angeles Angels",
     "LAD": "Los Angeles Dodgers",
     "MIA": "Miami Marlins",
-    "MIL": "Milwaukee Brewers",
-    "MIN": "Minnesota Twins",
-    "NYM": "New York Mets",
-    "NYY": "New York Yankees",
-    "OAK": "Oakland Athletics",
-    "PHI": "Philadelphia Phillies",
-    "PIT": "Pittsburgh Pirates",
-    "SD": "San Diego Padres",
-    "SF": "San Francisco Giants",
-    "SEA": "Seattle Mariners",
-    "STL": "St. Louis Cardinals",
-    "TB": "Tampa Bay Rays",
-    "TEX": "Texas Rangers",
-    "TOR": "Toronto Blue Jays",
-    "WSH": "Washington Nationals"
+    "HOU": "Houston Astros",
+    "KC": "Kansas City Royals"
 }
-seasons = [2021, 2022, 2023, 2024, 2025]
+seasons = [2021,2022,2023,2024,2025]
 
 
 def scrape_maintable():
@@ -258,7 +233,7 @@ def setupGameLogs(all_entries, final_headers):
         enhanced_entries.append(row)
 
     df = pd.DataFrame(enhanced_entries, columns=final_enhanced_headers)
-    df.to_csv("./boxstats/5-10.csv", index=False)
+    df.to_csv("./boxstats/LAA_LAD_MIA_HOU_KC.csv", index=False)
     print(f"🎉 Successfully saved {len(df)} games to ./boxstats/final_team_logs.csv")
     print(f"🏏 Max batters found in any game: {max_batters}")
     print(f"⚾ Max pitchers found in any game: {max_pitchers}")
