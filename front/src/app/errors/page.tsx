@@ -1,6 +1,7 @@
 // ErrorsHistoryPage.jsx
 "use client";
 import React from 'react';
+import DashboardLayout from '../dashboard-layout';
 
 const Discrepancies = () => {
   const current_columns = [
@@ -19,76 +20,91 @@ const Discrepancies = () => {
   ]
 
   return (
-    <div className=" min-h-200 flex flex-col items-center pt-10 px-4 overflow-y-hidden">
-      <h1 className="text-3xl text-black font-semibold mb-6">Discrepancies</h1>
+    <DashboardLayout>
+      <div className="bg-[#101624] px-4 md:px-8 py-8 w-full">
+        <h1 className="text-4xl font-extrabold text-primary mb-6">Discrepancies</h1>
 
-      <div className="w-[80%] flex flex-col md:flex-row md:space-x-8 space-y-8 md:space-y-0 justify-center min-h-200">
-        {/* Errors AI Found Table */}
-        
-        <div className="flex-1 bg-white shadow rounded-lg overflow-x-auto">
-          <h2 className="px-6 py-4 text-xl font-medium text-gray-700">Todays Discrepancy's</h2>
-          <table className="min-w-full divide-y divide-gray-200">
-            <thead className="bg-gray-100">
-              <tr>
-                {current_columns.map((text) => (
-                  <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
-                  {text}
-                  </th>
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
+          {/* Errors AI Found Table */}
+          <div className="bg-[#181f32] rounded-2xl shadow-lg border border-[#232b3e] overflow-hidden">
+            <h2 className="px-6 py-4 text-xl font-semibold text-[#f5f6fa] border-b border-[#232b3e]">Today's Discrepancies</h2>
+            <div className="overflow-x-auto">
+              <table className="w-full">
+                <thead className="bg-[#232b3e]">
+                  <tr>
+                    {current_columns.map((text, index) => (
+                      <th key={index} className="px-6 py-3 text-left text-xs font-semibold text-[#a0aec0] uppercase tracking-wider">
+                        {text}
+                      </th>
+                    ))}
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-[#232b3e]">
+                  {/* Example row; replace with your own */}
+                  <tr className="hover:bg-[#232b3e]/30 transition-colors">
+                    <td className="px-6 py-4 whitespace-nowrap text-sm text-[#f5f6fa]">
+                      Lakers -3.5
+                    </td>
+                    <td className="px-6 py-4 whitespace-nowrap text-sm text-[#a0aec0]">
+                      +110
+                    </td>
+                    <td className="px-6 py-4 whitespace-nowrap text-sm text-[#a0aec0]">
+                      DraftKings
+                    </td>
+                    <td className="px-6 py-4 whitespace-nowrap text-sm text-[#a0aec0]">
+                      Odds discrepancy detected
+                    </td>
+                  </tr>
+                  {/* Add more rows here */}
+                </tbody>
+              </table>
+            </div>
+          </div>
 
-                ))}
-              </tr>
-            </thead>
-            <tbody className="bg-white divide-y divide-gray-200">
-              {/* Example row; replace with your own */}
-              <tr>
-                <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-900">
-                  Error A
-                </td>
-                <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
-                  Description for error A
-                </td>
-                <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
-                  Line 12
-                </td>
-              </tr>
-              {/* Add more rows here */}
-            </tbody>
-          </table>
-        </div>
-
-        {/* History Table */}
-        <div className="flex-1 bg-white shadow rounded-lg overflow-x-auto">
-          <h2 className="px-6 py-4 text-xl font-medium text-gray-700">History Records</h2>
-          <table className="min-w-full divide-y divide-gray-200">
-            <thead className="bg-gray-100">
-              <tr>
-                 {history_columns.map((text) => (
-                  <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
-                  {text}
-                  </th>
-
-                ))}
-              </tr>
-            </thead>
-            <tbody className="bg-white divide-y divide-gray-200">
-              {/* Example row; replace with your own */}
-              <tr>
-                <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-900">
-                  2025-06-01
-                </td>
-                <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
-                  Fixed bug in component
-                </td>
-                <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
-                  Jordan
-                </td>
-              </tr>
-              {/* Add more rows here */}
-            </tbody>
-          </table>
+          {/* History Table */}
+          <div className="bg-[#181f32] rounded-2xl shadow-lg border border-[#232b3e] overflow-hidden">
+            <h2 className="px-6 py-4 text-xl font-semibold text-[#f5f6fa] border-b border-[#232b3e]">History Records</h2>
+            <div className="overflow-x-auto">
+              <table className="w-full">
+                <thead className="bg-[#232b3e]">
+                  <tr>
+                    {history_columns.map((text, index) => (
+                      <th key={index} className="px-6 py-3 text-left text-xs font-semibold text-[#a0aec0] uppercase tracking-wider">
+                        {text}
+                      </th>
+                    ))}
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-[#232b3e]">
+                  {/* Example row; replace with your own */}
+                  <tr className="hover:bg-[#232b3e]/30 transition-colors">
+                    <td className="px-6 py-4 whitespace-nowrap text-sm text-[#f5f6fa]">
+                      Celtics +2.5
+                    </td>
+                    <td className="px-6 py-4 whitespace-nowrap text-sm text-[#a0aec0]">
+                      2024-01-15
+                    </td>
+                    <td className="px-6 py-4 whitespace-nowrap text-sm text-green-400">
+                      W
+                    </td>
+                    <td className="px-6 py-4 whitespace-nowrap text-sm text-[#a0aec0]">
+                      +105
+                    </td>
+                    <td className="px-6 py-4 whitespace-nowrap text-sm text-[#a0aec0]">
+                      FanDuel
+                    </td>
+                    <td className="px-6 py-4 whitespace-nowrap text-sm text-[#a0aec0]">
+                      Line movement detected
+                    </td>
+                  </tr>
+                  {/* Add more rows here */}
+                </tbody>
+              </table>
+            </div>
+          </div>
         </div>
       </div>
-    </div>
+    </DashboardLayout>
   );
 };
 
