@@ -2,7 +2,8 @@
 import type { Metadata } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
 import "./globals.css";
-import { ReduxProvider } from "@/store/ReduxProvider";
+import { Auth0Provider } from "@auth0/nextjs-auth0";
+import { AuthProvider } from "@/lib/authContext";
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -27,9 +28,11 @@ export default function RootLayout({
   return (
     <html lang="en" className="h-full">
       <body className={`${geistSans.variable} ${geistMono.variable} antialiased h-full`}>
-        <ReduxProvider>
-          {children}
-        </ReduxProvider>
+        <Auth0Provider>
+          <AuthProvider>
+            {children}
+          </AuthProvider>
+        </Auth0Provider>
       </body>
     </html>
   );

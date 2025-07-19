@@ -1,7 +1,6 @@
 "use client";
 import React from 'react';
-import { useAppSelector, useAppDispatch } from '@/store/hooks';
-import { login } from '@/store/authSlice';
+import { useAuth } from '@/lib/authContext';
 import DashboardLayout from './dashboard-layout';
 import Navbar from '@/components/navigation/navbar';
 import ModalContainer from '@/components/modals/modalcontroller';
@@ -119,8 +118,7 @@ const latestPicks = [
 ];
 
 const BetGenieDashboard = () => {
-  const isLoggedIn = useAppSelector((state) => state.auth.isLoggedIn);
-  const dispatch = useAppDispatch();
+  const { isLoggedIn, login } = useAuth();
 
   if (!isLoggedIn) {
     // LOGGED OUT LANDING PAGE
@@ -130,10 +128,10 @@ const BetGenieDashboard = () => {
           <h1 className="text-5xl font-extrabold text-primary mb-4 drop-shadow-lg">Unlock AI Sports Betting Edge</h1>
           <p className="text-lg text-[#a0aec0] mb-6">See why thousands trust Bet Genie for the sharpest, data-driven picks. Our AI has been <span className='text-gold font-bold'>crushing the books</span> with a <span className='text-green-400 font-bold'>72% win rate</span> over the last 2 weeks. Join now to get full access!</p>
           <button
+            onClick={login}
             className="mt-2 px-10 py-4 bg-primary text-white rounded-xl font-bold text-2xl shadow-lg hover:bg-gold hover:text-[#232b3e] transition mb-2"
-            onClick={() => dispatch(login())}
           >
-            Join Now — It’s Free
+            Join Now — It's Free
           </button>
         </div>
         <div className="w-full max-w-3xl bg-[#181f32] rounded-2xl shadow-lg border border-[#232b3e] overflow-hidden mb-8">

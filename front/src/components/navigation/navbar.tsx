@@ -3,7 +3,7 @@
 import React, { useState } from 'react';
 import Logo from '../../images/genielogo.png';
 import { useRouter, usePathname } from 'next/navigation';
-import { useAppDispatch } from '@/store/hooks';
+import { useAuth } from '@/lib/authContext';
 import { openModal, ModalType } from '@/store/modalSlice';
 
 const NAV_LINKS = [
@@ -21,12 +21,13 @@ const USER = {
 
 const Navbar: React.FC = () => {
   const [collapsed, setCollapsed] = useState(false);
-  const dispatch = useAppDispatch();
+  const { isLoggedIn } = useAuth();
   const router = useRouter();
   const pathname = usePathname();
 
   const handleOpenModal = (type: ModalType, payload: any = null) => {
-    dispatch(openModal({ type, payload }));
+    // TODO: Implement modal handling without Redux
+    console.log('Modal requested:', type, payload);
   };
 
   // Demo: mock unread notifications count

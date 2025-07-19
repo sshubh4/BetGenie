@@ -2,10 +2,10 @@
 import React from "react";
 import Navbar from "@/components/navigation/navbar";
 import ModalContainer from "@/components/modals/modalcontroller";
-import { useAppSelector } from "@/store/hooks";
+import { useAuth } from '@/lib/authContext';
 
 const DashboardLayout = ({ children }: { children: React.ReactNode }) => {
-  const isLoggedIn = useAppSelector((state) => state.auth.isLoggedIn);
+  const { isLoggedIn } = useAuth();
   if (!isLoggedIn) return <>{children}</>;
   return (
     <div className="flex h-screen overflow-hidden bg-[#0a0f1a]">
