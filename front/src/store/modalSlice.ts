@@ -1,7 +1,7 @@
 // src/store/modalSlice.ts
 import { createSlice, PayloadAction } from '@reduxjs/toolkit';
 
-export type ModalType = "" | "login" | "signup" | "notifications" | "profile"; 
+export type ModalType = "" | "login" | "signup" | "profile" | "notifications"; 
 // ↳ Add more string literals here as you create more modal variants.
 
 interface ModalState {
