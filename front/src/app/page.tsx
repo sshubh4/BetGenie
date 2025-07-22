@@ -220,8 +220,8 @@ const BetGenieDashboard = () => {
                 </div>
               </div>
             </div>
-            <div className="flex flex-col gap-4 mt-8 md:mt-0 items-end">
-              <div className="bg-[#181f32] rounded-xl shadow-lg px-8 py-6 border border-[#232b3e]">
+            <div className="flex flex-col gap-4 mt-8 md:mt-0 items-end md:ml-16 min-w-[340px]">
+              <div className="bg-[#181f32] rounded-2xl shadow-2xl px-8 py-6 border border-[#232b3e]">
                 <div className="text-[#a0aec0] text-lg mb-1">Top Arbitrage Opportunity</div>
                 <div className="flex gap-6 items-center">
                   <span className="font-bold text-gold text-lg">{topArb.event}</span>
