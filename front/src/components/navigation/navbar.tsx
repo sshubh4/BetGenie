@@ -3,7 +3,7 @@
 import React, { useState } from 'react';
 import Logo from '../../images/genielogo.png';
 import { useRouter, usePathname } from 'next/navigation';
-import { useAuth } from '@/lib/authContext';
+import { SignedIn, SignedOut, UserButton, SignInButton, SignUpButton } from '@clerk/nextjs';
 import { openModal, ModalType } from '@/store/modalSlice';
 
 const NAV_LINKS = [
@@ -21,7 +21,6 @@ const USER = {
 
 const Navbar: React.FC = () => {
   const [collapsed, setCollapsed] = useState(false);
-  const { isLoggedIn } = useAuth();
   const router = useRouter();
   const pathname = usePathname();
 

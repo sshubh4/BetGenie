@@ -1,9 +1,11 @@
 "use client";
 import React from 'react';
-import { useAuth } from '@/lib/authContext';
 import DashboardLayout from './dashboard-layout';
 import Navbar from '@/components/navigation/navbar';
 import ModalContainer from '@/components/modals/modalcontroller';
+import { SignedIn, SignedOut, SignInButton, useUser } from '@clerk/nextjs';
+import { useEffect } from 'react';
+import { useRouter } from 'next/navigation';
 
 const todayBestPick = {
   sport: "NBA",
@@ -118,76 +120,31 @@ const latestPicks = [
 ];
 
 const BetGenieDashboard = () => {
-  const { isLoggedIn, login } = useAuth();
+  const { user, isSignedIn } = useUser();
+  const router = useRouter();
 
-  if (!isLoggedIn) {
-    // LOGGED OUT LANDING PAGE
-    return (
-      <div className="flex-1 bg-[#101624] px-4 md:px-8 py-16 flex flex-col items-center justify-center min-h-screen">
-        <div className="max-w-2xl w-full flex flex-col items-center text-center mb-12">
-          <h1 className="text-5xl font-extrabold text-primary mb-4 drop-shadow-lg">Unlock AI Sports Betting Edge</h1>
-          <p className="text-lg text-[#a0aec0] mb-6">See why thousands trust Bet Genie for the sharpest, data-driven picks. Our AI has been <span className='text-gold font-bold'>crushing the books</span> with a <span className='text-green-400 font-bold'>72% win rate</span> over the last 2 weeks. Join now to get full access!</p>
-          <button
-            onClick={login}
-            className="mt-2 px-10 py-4 bg-primary text-white rounded-xl font-bold text-2xl shadow-lg hover:bg-gold hover:text-[#232b3e] transition mb-2"
-          >
-            Join Now — It's Free
-          </button>
-        </div>
-        <div className="w-full max-w-3xl bg-[#181f32] rounded-2xl shadow-lg border border-[#232b3e] overflow-hidden mb-8">
-          <div className="flex justify-between items-center px-8 py-4 border-b border-[#232b3e]">
-            <h2 className="text-2xl font-bold text-primary tracking-wide">Latest Best Bets (Last 2 Weeks)</h2>
-            <span className="text-green-400 font-semibold text-lg">Win Rate: 72%</span>
-          </div>
-          <div className="overflow-x-auto">
-            <table className="w-full">
-              <thead className="bg-[#232b3e]">
-                <tr>
-                  <th className="px-6 py-4 text-left text-xs font-semibold text-[#a0aec0] uppercase tracking-wider">Sport</th>
-                  <th className="px-6 py-4 text-left text-xs font-semibold text-[#a0aec0] uppercase tracking-wider">Matchup</th>
-                  <th className="px-6 py-4 text-left text-xs font-semibold text-[#a0aec0] uppercase tracking-wider">Pick</th>
-                  <th className="px-6 py-4 text-left text-xs font-semibold text-[#a0aec0] uppercase tracking-wider">Confidence</th>
-                  <th className="px-6 py-4 text-left text-xs font-semibold text-[#a0aec0] uppercase tracking-wider">Odds</th>
-                  <th className="px-6 py-4 text-left text-xs font-semibold text-[#a0aec0] uppercase tracking-wider">Date</th>
-                  <th className="px-6 py-4 text-left text-xs font-semibold text-[#a0aec0] uppercase tracking-wider">Result</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-[#232b3e]">
-                {latestPicks.map((pick) => (
-                  <tr key={pick.id} className="hover:bg-[#232b3e]/30 transition-colors">
-                    <td className="px-6 py-4 whitespace-nowrap">
-                      <span className="text-sm font-medium text-[#f5f6fa]">{pick.sport}</span>
-                    </td>
-                    <td className="px-6 py-4 whitespace-nowrap">
-                      <span className="text-sm font-medium text-[#f5f6fa]">{pick.matchup}</span>
-                    </td>
-                    <td className="px-6 py-4 whitespace-nowrap">
-                      <span className="text-sm font-bold text-green-400">{pick.pick}</span>
-                    </td>
-                    <td className="px-6 py-4 whitespace-nowrap">
-                      <span className="text-sm font-medium text-[#f5f6fa]">{pick.confidence}%</span>
-                    </td>
-                    <td className="px-6 py-4 whitespace-nowrap">
-                      <span className="text-sm font-medium text-primary">{pick.odds}</span>
-                    </td>
-                    <td className="px-6 py-4 whitespace-nowrap">
-                      <span className="text-sm text-[#a0aec0]">{pick.date}</span>
-                    </td>
-                    <td className="px-6 py-4 whitespace-nowrap">
-                      <span className="text-sm font-bold text-green-400">{pick.status === 'won' ? '✔️' : ''}</span>
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-        </div>
-        <div className="text-[#a0aec0] text-sm max-w-xl text-center">Sign up now to unlock all AI picks, arbitrage, and personalized bet tracking. No credit card required!</div>
-      </div>
-    );
-  }
+  useEffect(() => {
+    if (isSignedIn && user) {
+      // Call API to create user in Supabase
+      fetch('/api/users', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          email: user.primaryEmailAddress?.emailAddress,
+          full_name: user.fullName || user.username || '',
+        }),
+      })
+        .then(() => {
+          // Redirect to dashboard or another page after registration
+          router.push('/yourbets');
+        })
+        .catch((err) => {
+          // Optionally handle error
+          console.error('Failed to create user in Supabase:', err);
+        });
+    }
+  }, [isSignedIn, user, router]);
 
-  // LOGGED IN: Show sidebar and dashboard using DashboardLayout
   return (
     <DashboardLayout>
       <div className="bg-[#101624] px-4 md:px-8 py-8 w-full">
