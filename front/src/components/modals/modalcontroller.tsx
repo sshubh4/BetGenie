@@ -44,7 +44,7 @@ export default function ModalContainer() {
   }
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center animate-fade-in-modal">
+    <div className="fixed inset-0 z-[60] flex items-center justify-center animate-fade-in-modal">
       {/* Semi-transparent backdrop */}
       <div
         className="absolute inset-0 bg-black opacity-50 transition-opacity duration-300"

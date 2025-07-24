@@ -2,8 +2,8 @@
 import React from 'react';
 import DashboardLayout from './dashboard-layout';
 import Navbar from '@/components/navigation/navbar';
-import ModalContainer from '@/components/modals/modalcontroller';
-import { SignedIn, SignedOut, SignInButton, SignUpButton, useUser } from '@clerk/nextjs';
+import { useUser } from '@clerk/nextjs';
+import { SignUpButton } from '@clerk/nextjs';
 
 const todayBestPick = {
   sport: "NBA",

@@ -6,7 +6,6 @@ import { useRouter, usePathname } from 'next/navigation';
 import { useAppDispatch } from '@/store/hooks';
 import { openModal, ModalType } from '@/store/modalSlice';
 import { useTheme } from '@/components/ThemeProvider';
-import { User } from '@clerk/nextjs/server';
 import { UserButton, useUser } from '@clerk/nextjs';
 import {
   HomeIcon,
@@ -40,18 +39,13 @@ const NAV_SECTIONS = [
   }
 ];
 
-const USER = {
-  name: "N",
-  welcome: true, // set to false to show Login button
-};
-
 const Navbar: React.FC = () => {
   const [collapsed, setCollapsed] = useState(false);
-  const { user } = useUser();
-  const dispatch = useAppDispatch();
+  const { user, isSignedIn } = useUser();
   const router = useRouter();
   const pathname = usePathname();
   const { theme, toggleTheme } = useTheme();
+  const dispatch = useAppDispatch();
 
   const handleOpenModal = (type: ModalType, payload: any = null) => {
     dispatch(openModal({ type, payload }));
@@ -81,7 +75,7 @@ const Navbar: React.FC = () => {
         </div>
 
         {/* User Profile Section */}
-        {user?.firstName && (
+        {isSignedIn && (
           <div className={`py-3 ${collapsed ? 'px-2' : 'px-6'} border-b border-[#232b3e]/50`}>
             <div className={`flex flex-col items-center`}>
               <div className={`w-10 h-10 rounded-full bg-gradient-to-br from-gold to-primary flex items-center justify-center text-base font-bold text-[#232b3e] mb-2 shadow-lg`}>
@@ -90,7 +84,12 @@ const Navbar: React.FC = () => {
               {!collapsed && (
                 <>
                   <div className="text-sm font-semibold text-[#f5f6fa]">
-                    Welcome back {user?.username}
+                    Welcome back {
+                      user?.firstName || 
+                      user?.fullName || 
+                      user?.emailAddresses?.[0]?.emailAddress?.split('@')[0] || 
+                      'User'
+                    }
                   </div>
                   <div className="text-xs text-[#a0aec0] mt-1">Ready to win?</div>
                 </>
@@ -129,7 +128,7 @@ const Navbar: React.FC = () => {
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9" />
             </svg>
             {unreadCount > 0 && (
-              <span className="absolute -top-1 -right-1 bg-red-500 text-white text-xs rounded-full px-1.5 py-0.5 font-bold animate-pulse shadow-lg">
+              <span className="absolute -top-1 -right-1 bg-red-500 text-white text-xs rounded-full px-1.5 py-0.5 font-bold shadow-lg">
                 {unreadCount}
               </span>
             )}
@@ -197,18 +196,6 @@ const Navbar: React.FC = () => {
             </ul>
           </div>
         ))}
-
-        {/* Login Button for non-authenticated users */}
-        {!user?.firstName && !collapsed && (
-          <div className="mt-6">
-            <button
-              className="w-full bg-gradient-to-r from-primary to-gold text-white py-3 px-4 rounded-lg font-semibold hover:shadow-lg hover:shadow-primary/25 transition-all duration-200 transform hover:scale-[1.02]"
-              onClick={() => handleOpenModal("login")}
-            >
-              Login to Continue
-            </button>
-          </div>
-        )}
       </div>
 
       {/* Footer - Fixed at bottom */}
