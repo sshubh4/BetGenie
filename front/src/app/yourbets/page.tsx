@@ -2,6 +2,8 @@
 import React, { useState, useMemo } from 'react';
 import genielogo from '@/images/genielogo.png';
 import DashboardLayout from '../dashboard-layout';
+import { useAppDispatch, useAppSelector } from '@/store/hooks';
+import { removeBet, selectBets } from '@/store/betsSlice';
 
 interface UserBet {
   id: number;
@@ -112,9 +114,40 @@ const userBets: UserBet[] = [
 const YourBets: React.FC = () => {
   const [statusFilter, setStatusFilter] = useState('all');
   const [sportFilter, setSportFilter] = useState('all');
+  const dispatch = useAppDispatch();
+
+  // Get bets from Redux store
+  const reduxBets = useAppSelector(selectBets);
+
+  // Combine Redux bets with mock data for now (in a real app, you'd only use Redux bets)
+  // This is just to show both the added bets and some example completed bets
+  const allBets = useMemo(() => {
+    // Convert Redux bets to the UserBet format
+    const convertedReduxBets = reduxBets.map(bet => ({
+      id: bet.id,
+      sport: bet.sport,
+      matchup: bet.title || bet.matchup || '',
+      pick: bet.pick || bet.prediction || '',
+      confidence: bet.confidence,
+      odds: bet.odds,
+      date: bet.date,
+      status: bet.status || 'pending',
+      units: bet.units || 1,
+      result: bet.result || '',
+      profit: bet.profit || 0,
+      source: bet.source
+    }));
+
+    // Return only Redux bets
+    return convertedReduxBets;
+  }, [reduxBets]);
+
+  const handleRemoveBet = (id: number, source: string) => {
+    dispatch(removeBet({ id, source }));
+  };
 
   const filteredBets = useMemo(() => {
-    let result = userBets.slice();
+    let result = allBets.slice();
     if (statusFilter !== 'all') {
       result = result.filter(bet => bet.status === statusFilter);
     }
@@ -122,21 +155,21 @@ const YourBets: React.FC = () => {
       result = result.filter(bet => bet.sport.toLowerCase() === sportFilter.toLowerCase());
     }
     return result;
-  }, [statusFilter, sportFilter]);
+  }, [allBets, statusFilter, sportFilter]);
 
   // Calculate stats
   const stats = useMemo(() => {
-    const completedBets = userBets.filter(bet => bet.status !== 'pending');
+    const completedBets = allBets.filter(bet => bet.status !== 'pending');
     const wonBets = completedBets.filter(bet => bet.status === 'won');
     const lostBets = completedBets.filter(bet => bet.status === 'lost');
-    
-    const totalUnits = completedBets.reduce((sum, bet) => sum + bet.units, 0);
+
+    const totalUnits = completedBets.reduce((sum, bet) => sum + (bet.units || 0), 0);
     const totalProfit = completedBets.reduce((sum, bet) => sum + (bet.profit || 0), 0);
     const winRate = completedBets.length > 0 ? (wonBets.length / completedBets.length) * 100 : 0;
     const roi = totalUnits > 0 ? (totalProfit / totalUnits) * 100 : 0;
 
     return {
-      totalBets: userBets.length,
+      totalBets: allBets.length,
       completedBets: completedBets.length,
       wonBets: wonBets.length,
       lostBets: lostBets.length,
@@ -145,7 +178,7 @@ const YourBets: React.FC = () => {
       winRate,
       roi
     };
-  }, []);
+  }, [allBets]);
 
   const getStatusColor = (status: string) => {
     switch (status) {
@@ -258,6 +291,7 @@ const YourBets: React.FC = () => {
                     <th className="px-6 py-4 text-left text-xs font-semibold text-[#a0aec0] uppercase tracking-wider">Status</th>
                     <th className="px-6 py-4 text-left text-xs font-semibold text-[#a0aec0] uppercase tracking-wider">Result</th>
                     <th className="px-6 py-4 text-left text-xs font-semibold text-[#a0aec0] uppercase tracking-wider">Profit</th>
+                    <th className="px-6 py-4 text-left text-xs font-semibold text-[#a0aec0] uppercase tracking-wider">Action</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-[#232b3e]">
@@ -302,6 +336,14 @@ const YourBets: React.FC = () => {
                           {bet.profit !== undefined ? (bet.profit > 0 ? '+' : '') + bet.profit.toFixed(1) + 'u' : '-'}
                         </span>
                       </td>
+                      <td className="px-6 py-4 whitespace-nowrap">
+                        <button
+                          onClick={() => handleRemoveBet(bet.id, bet.source || 'aipicks')}
+                          className="bg-red-500 text-white px-3 py-1 rounded-lg text-xs font-semibold hover:bg-red-600 transition-colors"
+                        >
+                          Remove
+                        </button>
+                      </td>
                     </tr>
                   ))}
                 </tbody>
@@ -326,4 +368,4 @@ const YourBets: React.FC = () => {
   );
 };
 
-export default YourBets; 
+export default YourBets;

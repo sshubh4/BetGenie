@@ -1,10 +1,19 @@
-import React, { useRef, useState, useEffect } from "react";
+import React, { useRef, useState } from "react";
+
+const mockUser = {
+  name: "Nate Genie",
+  email: "nate@example.com",
+  avatar: null as string | null, // base64 or url
+  plan: "Pro",
+  renewal: "2024-07-01",
+  card: "**** **** **** 4242",
+};
 
 const TABS = [
   { key: "profile", label: "Profile" },
   { key: "subscription", label: "Subscription" },
   { key: "payment", label: "Payment" },
-  { key: "sportsbooks", label: "Sportsbooks" },
+  { key: "sportsbooks", label: "Sportsbooks" }, // New tab
   { key: "settings", label: "Settings" },
 ];
 
@@ -16,82 +25,40 @@ const SPORTSBOOKS = [
   { name: "PointsBet", icon: "https://seeklogo.com/images/P/pointsbet-logo-6B6B6B6B2C-seeklogo.com.png" },
 ];
 
-import { useAppDispatch, useAppSelector } from "@/store/hooks";
+import { useAppDispatch } from "@/store/hooks";
 import { closeModal } from "@/store/modalSlice";
 
 const ProfileModal: React.FC = () => {
-  const dispatch = useAppDispatch();
-  const user = useAppSelector((state: any) => state.auth.user);
-
   const [tab, setTab] = useState("profile");
-  const [name, setName] = useState("");
-  const [email, setEmail] = useState("");
-  const [avatar, setAvatar] = useState<string | null>(null);
+  const [name, setName] = useState(mockUser.name);
+  const [email, setEmail] = useState(mockUser.email);
+  const [avatar, setAvatar] = useState<string | null>(mockUser.avatar);
   const [saving, setSaving] = useState(false);
   const fileInputRef = useRef<HTMLInputElement>(null);
-
-  // TEMP: seeded UUID for development
-  const userId = user?.id || "3fa85f64-5717-4562-b3fc-2c963f66afa6";
-
-  // Fetch existing profile on mount with detailed error handling
-  useEffect(() => {
-    if (!userId) return;
-    const url = `/api/profile?id=${userId}`;
-    console.log("Loading profile from", url);
-
-    fetch(url)
-      .then(async res => {
-        if (!res.ok) {
-          const text = await res.text();
-          console.error("Server error response:", text);
-          throw new Error(text || `Request failed with status ${res.status}`);
-        }
-        return res.json();
-      })
-      .then(data => {
-        setName(data.full_name);
-        setEmail(data.email);
-        setAvatar(data.avatar_url);
-      })
-      .catch(err => console.error("Load profile failed:", err.message));
-  }, [userId]);
+  const dispatch = useAppDispatch();
 
   const handleAvatarChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (file) {
       const reader = new FileReader();
-      reader.onload = ev => setAvatar(ev.target?.result as string);
+      reader.onload = (ev) => {
+        setAvatar(ev.target?.result as string);
+      };
       reader.readAsDataURL(file);
     }
   };
 
-  const handleSave = async () => {
+  const handleSave = () => {
     setSaving(true);
-    try {
-      const res = await fetch("/api/profile", {
-        method: "PUT",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          id: userId,
-          full_name: name,
-          email,
-          avatar,
-        }),
-      });
-      if (!res.ok) {
-        const errText = await res.text();
-        throw new Error(errText || res.statusText);
-      }
-      dispatch(closeModal());
-    } catch (err: any) {
-      console.error("Update failed:", err);
-      alert("Update failed: " + err.message);
-    } finally {
+    setTimeout(() => {
       setSaving(false);
-    }
+      // TODO: Save to backend
+      alert("Profile updated!");
+    }, 1200);
   };
+
   return (
-    <div className="relative z-10 bg-[#181f32] rounded-2xl shadow-xl border border-[#232b3e] w-full max-w-2xl p-0 flex flex-col items-stretch">
+    <div className="relative z-10 bg-[#181f32] rounded-2xl shadow-xl border border-[#232b3e] w-full max-w-xl md:w-[500px] min-h-[420px] flex flex-col items-stretch">
       {/* Close Button */}
       <button
         className="absolute top-4 right-4 z-20 bg-[#232b3e] text-[#f5f6fa] rounded-full p-2 hover:bg-primary hover:text-[#232b3e] transition-all duration-200 shadow border border-[#3a4151]"
@@ -104,18 +71,21 @@ const ProfileModal: React.FC = () => {
         </svg>
       </button>
       {/* Tabs */}
-      <div className="flex border-b border-[#232b3e]">
+      <div className="flex border-b border-[#232b3e] overflow-x-auto no-scrollbar bg-[#181f32] pr-16">
         {TABS.map((t) => (
           <button
             key={t.key}
-            className={`flex-1 py-4 text-lg font-semibold transition-colors ${tab === t.key ? "text-primary border-b-2 border-primary bg-[#181f32]" : "text-[#a0aec0] hover:text-primary"}`}
+            className={`flex-1 min-w-[120px] py-4 px-4 text-lg font-semibold transition-colors whitespace-nowrap
+              ${tab === t.key ? "text-primary border-b-4 border-primary bg-[#181f32]" : "text-[#a0aec0] hover:text-primary hover:bg-[#232b3e]/40"}`}
             onClick={() => setTab(t.key)}
+            style={{ outline: 'none' }}
           >
             {t.label}
           </button>
         ))}
       </div>
-      <div className="p-10 md:p-12">
+      <div className="h-1 w-full bg-gradient-to-r from-primary/10 to-transparent mb-6" />
+      <div className="p-10 md:p-12 flex-1 overflow-y-auto">
         {tab === "profile" && (
           <>
             <h2 className="text-2xl font-bold text-primary mb-6">Edit Profile</h2>
@@ -188,8 +158,8 @@ const ProfileModal: React.FC = () => {
           <div>
             <h2 className="text-2xl font-bold text-primary mb-6">Subscription</h2>
             <div className="mb-4">
-              <div className="text-lg text-[#f5f6fa] font-semibold">Current Plan: <span className="text-gold">{user.plan}</span></div>
-              <div className="text-sm text-[#a0aec0]">Renews on: {user.renewal}</div>
+              <div className="text-lg text-[#f5f6fa] font-semibold">Current Plan: <span className="text-gold">{mockUser.plan}</span></div>
+              <div className="text-sm text-[#a0aec0]">Renews on: {mockUser.renewal}</div>
             </div>
             <button className="w-full bg-gold text-[#232b3e] py-2 rounded-lg font-semibold hover:bg-primary hover:text-gold transition-colors mb-2">Change Plan</button>
             <button className="w-full bg-[#232b3e] text-red-400 py-2 rounded-lg font-semibold border border-[#232b3e] hover:bg-[#232b3e]/70 transition-colors">Cancel Subscription</button>
@@ -200,7 +170,7 @@ const ProfileModal: React.FC = () => {
             <h2 className="text-2xl font-bold text-primary mb-6">Payment Method</h2>
             <div className="mb-4">
               <div className="text-lg text-[#f5f6fa] font-semibold">Card on file:</div>
-              <div className="text-base text-[#a0aec0] mb-2">{user.card}</div>
+              <div className="text-base text-[#a0aec0] mb-2">{mockUser.card}</div>
             </div>
             <form className="flex flex-col gap-4">
               <input

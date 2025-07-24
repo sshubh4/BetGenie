@@ -2,12 +2,15 @@
 import { configureStore } from '@reduxjs/toolkit';
 import { createWrapper } from 'next-redux-wrapper';
 import modalReducer from './modalSlice';
+import authReducer from './authSlice';
+import betsReducer from './betsSlice';
 
 export const makeStore = () => 
   configureStore({
     reducer: {
       modal: modalReducer,
-      // Add other reducers here as needed
+      auth: authReducer,
+      bets: betsReducer,
     },
     devTools: process.env.NODE_ENV !== 'production',
   });

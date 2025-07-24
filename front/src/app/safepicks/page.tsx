@@ -2,6 +2,8 @@
 import React, { useMemo } from "react";
 import genielogo from '@/images/genielogo.png';
 import DashboardLayout from '../dashboard-layout';
+import { useAppDispatch, useAppSelector } from '@/store/hooks';
+import { addBet, selectIsBetAdded } from '@/store/betsSlice';
 
 const safePicks = [
   {
@@ -87,11 +89,20 @@ function getTeams(title: string) {
 }
 
 const SafePicks: React.FC = () => {
+  const dispatch = useAppDispatch();
   const filteredPicks = useMemo(() => safePicks.filter(p => p.odds <= -400), []);
 
-  const handleAddToBets = (pickId: number) => {
-    // TODO: Implement add to user's bets functionality
-    console.log(`Added safe pick ${pickId} to user's bets`);
+  const handleAddToBets = (pick: typeof safePicks[0]) => {
+    dispatch(addBet({
+      id: pick.id,
+      sport: pick.sport,
+      title: pick.title,
+      pick: pick.pick,
+      confidence: pick.confidence,
+      odds: pick.odds,
+      date: pick.date,
+      source: 'safepicks'
+    }));
   };
 
   return (
@@ -168,12 +179,18 @@ const SafePicks: React.FC = () => {
                           <span className="text-sm text-[#a0aec0]">{formatDate(pick.date)}</span>
                         </td>
                         <td className="px-6 py-4 whitespace-nowrap">
-                          <button
-                            onClick={() => handleAddToBets(pick.id)}
-                            className="bg-gold text-[#232b3e] px-3 py-1 rounded-lg text-xs font-semibold hover:bg-primary hover:text-gold transition-colors"
-                          >
-                            Add to Your Bets
-                          </button>
+                          {(() => {
+                            const isAdded = useAppSelector(selectIsBetAdded(pick.id, 'safepicks'));
+                            return (
+                              <button
+                                onClick={() => handleAddToBets(pick)}
+                                className={`${isAdded ? 'bg-green-500 text-white' : 'bg-gold text-[#232b3e]'} px-3 py-1 rounded-lg text-xs font-semibold transition-colors`}
+                                disabled={isAdded}
+                              >
+                                {isAdded ? 'Added to Your Bets' : 'Add to Your Bets'}
+                              </button>
+                            );
+                          })()}
                         </td>
                       </tr>
                     );
