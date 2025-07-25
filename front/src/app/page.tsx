@@ -272,7 +272,7 @@ const BetGenieDashboard = () => {
                       <th className="px-6 py-4 text-left text-xs font-semibold text-[#a0aec0] uppercase tracking-wider">Confidence</th>
                       <th className="px-6 py-4 text-left text-xs font-semibold text-[#a0aec0] uppercase tracking-wider">Odds</th>
                       <th className="px-6 py-4 text-left text-xs font-semibold text-[#a0aec0] uppercase tracking-wider">Date</th>
-                      <th className="px-6 py-4 text-left text-xs font-semibold text-[#a0aec0] uppercase tracking-wider">Action</th>
+                      {/* <th className="px-6 py-4 text-left text-xs font-semibold text-[#a0aec0] uppercase tracking-wider">Action</th> */}
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-[#232b3e]">
@@ -304,7 +304,7 @@ const BetGenieDashboard = () => {
                         <td className="px-6 py-4 whitespace-nowrap">
                           <span className="text-sm text-[#a0aec0]">{pick.date}</span>
                         </td>
-                        <td className="px-6 py-4 whitespace-nowrap">
+                        {/* <td className="px-6 py-4 whitespace-nowrap">
                           <button
                             onClick={() => {}}
                             className="bg-gold text-[#232b3e] px-3 py-1 rounded-lg text-xs font-semibold opacity-60 cursor-not-allowed"
@@ -312,7 +312,7 @@ const BetGenieDashboard = () => {
                           >
                             Members Only
                           </button>
-                        </td>
+                        </td> */}
                       </tr>
                     ))}
                   </tbody>
@@ -355,10 +355,9 @@ const BetGenieDashboard = () => {
           {/* Call to Action */}
           <section className="flex flex-col items-center justify-center mt-8 mb-10">
             <div className="flex gap-4 mb-4">
-              <button className="px-8 py-4 bg-primary text-white rounded-xl font-bold text-xl shadow-lg hover:bg-gold hover:text-[#232b3e] transition">See Full AI Picks History</button>
+              <a href="/aipicks" className="px-8 py-4 bg-primary text-white rounded-xl font-bold text-xl shadow-lg hover:bg-gold hover:text-[#232b3e] transition">See Full AI Picks History</a>
               <a href="/yourbets" className="px-8 py-4 bg-[#181f32] text-gold border-2 border-gold rounded-xl font-bold text-xl shadow-lg hover:bg-gold hover:text-[#232b3e] transition">View Your Bets</a>
             </div>
-            <span className="text-[#a0aec0] text-sm">Or <a href="/aipicks" className="text-gold underline hover:text-primary">view today's picks</a></span>
           </section>
         </div>
     </DashboardLayout>
