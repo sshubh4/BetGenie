@@ -1,9 +1,10 @@
 "use client";
 import React, { useMemo } from "react";
+import Image from 'next/image';
 import genielogo from '@/images/genielogo.png';
 import DashboardLayout from '../dashboard-layout';
 import { useAppDispatch, useAppSelector } from '@/store/hooks';
-import { addBet, selectIsBetAdded } from '@/store/betsSlice';
+import { addBet } from '@/store/betsSlice';
 
 const safePicks = [
   {
@@ -92,6 +93,14 @@ const SafePicks: React.FC = () => {
   const dispatch = useAppDispatch();
   const filteredPicks = useMemo(() => safePicks.filter(p => p.odds <= -400), []);
 
+  // Get all bets from Redux store
+  const allBets = useAppSelector(state => state.bets.bets);
+
+  // Helper function to check if a bet is added
+  const isBetAdded = (pickId: number, source: string) => {
+    return allBets.some(bet => bet.id === pickId && bet.source === source);
+  };
+
   const handleAddToBets = (pick: typeof safePicks[0]) => {
     dispatch(addBet({
       id: pick.id,
@@ -107,14 +116,105 @@ const SafePicks: React.FC = () => {
 
   return (
     <DashboardLayout>
-      <div className="bg-[#101624] px-4 md:px-8 py-8 w-full">
-        <div className="mb-8">
-          <h1 className="text-4xl font-extrabold text-primary mb-2">Safe Picks</h1>
-          <p className="text-[#a0aec0] text-lg max-w-xl">
+      <div className="bg-[#101624] px-4 md:px-8 py-4 md:py-8 w-full">
+        <div className="mb-6 md:mb-8">
+          <h1 className="text-2xl md:text-4xl font-extrabold text-primary mb-2">Safe Picks</h1>
+          <p className="text-[#a0aec0] text-sm md:text-lg max-w-xl">
             These are high-probability picks (heavy favorites, e.g. -500 or lower) with strong historical win rates. They are not guaranteed, but are statistically the most likely to win based on past data and current odds.
           </p>
         </div>
-        <div className="bg-[#181f32] rounded-2xl shadow-lg border border-[#232b3e] overflow-hidden">
+
+        {/* Mobile Cards View */}
+        <div className="lg:hidden space-y-4">
+          {filteredPicks.length === 0 ? (
+            <div className="text-center py-8">
+              <div className="text-4xl mb-4">🎯</div>
+              <h3 className="text-lg font-semibold text-[#f5f6fa] mb-2">No safe picks available</h3>
+              <p className="text-[#a0aec0]">Check back later for new picks!</p>
+            </div>
+          ) : (
+            filteredPicks.map((pick) => {
+              const [teamA, teamB] = getTeams(pick.title);
+              const isAdded = isBetAdded(pick.id, 'safepicks');
+              
+              return (
+                <div key={pick.id} className="bg-[#181f32] rounded-xl shadow-lg border border-[#232b3e] p-4">
+                  {/* Header */}
+                  <div className="flex items-center justify-between mb-3">
+                    <div className="flex items-center gap-2">
+                      <span className="text-lg">
+                        {pick.sport === 'Basketball' ? '🏀' : pick.sport === 'Football' ? '⚽' : '🎯'}
+                      </span>
+                      <span className="text-sm font-medium text-[#f5f6fa]">{pick.sport}</span>
+                    </div>
+                    <span className="text-xs text-[#a0aec0]">{formatDate(pick.date)}</span>
+                  </div>
+
+                  {/* Matchup */}
+                  <div className="flex items-center justify-center gap-3 mb-4">
+                    <div className="flex items-center gap-2">
+                      <Image 
+                        src={teamLogos[teamA] || genielogo.src} 
+                        alt={teamA} 
+                        width={24} 
+                        height={24} 
+                        className="rounded-full bg-[#232b3e] object-contain" 
+                      />
+                      <span className="text-sm font-medium text-[#f5f6fa]">{teamA}</span>
+                    </div>
+                    <span className="text-[#a0aec0] font-bold text-sm">vs</span>
+                    <div className="flex items-center gap-2">
+                      <span className="text-sm font-medium text-[#f5f6fa]">{teamB}</span>
+                      <Image 
+                        src={teamLogos[teamB] || genielogo.src} 
+                        alt={teamB} 
+                        width={24} 
+                        height={24} 
+                        className="rounded-full bg-[#232b3e] object-contain" 
+                      />
+                    </div>
+                  </div>
+
+                  {/* Pick */}
+                  <div className="text-center mb-4">
+                    <span className="text-lg font-bold text-green-400">{pick.pick}</span>
+                  </div>
+
+                  {/* Stats Grid */}
+                  <div className="grid grid-cols-3 gap-3 mb-4">
+                    <div className="text-center">
+                      <div className="text-xs text-[#a0aec0] mb-1">Confidence</div>
+                      <div className="text-sm font-bold text-[#f5f6fa]">{pick.confidence}%</div>
+                      <div className="w-full h-1 bg-[#232b3e] rounded-full overflow-hidden mt-1">
+                        <div className="h-1 bg-green-400 rounded-full transition-all" style={{ width: `${pick.confidence}%` }} />
+                      </div>
+                    </div>
+                    <div className="text-center">
+                      <div className="text-xs text-[#a0aec0] mb-1">Odds</div>
+                      <div className="text-sm font-bold text-blue-300">{pick.odds}</div>
+                    </div>
+                    <div className="text-center">
+                      <div className="text-xs text-[#a0aec0] mb-1">Win Rate</div>
+                      <div className="text-sm font-bold text-blue-400">{pick.histWinRate}%</div>
+                    </div>
+                  </div>
+
+                  {/* Action Button */}
+                  <button
+                    onClick={() => handleAddToBets(pick)}
+                    className={`w-full ${isAdded ? 'bg-green-500 text-white' : 'bg-gold text-[#232b3e]'} px-4 py-2 rounded-lg text-sm font-semibold transition-colors`}
+                    disabled={isAdded}
+                  >
+                    {isAdded ? 'Added to Your Bets' : 'Add to Your Bets'}
+                  </button>
+                </div>
+              );
+            })
+          )}
+        </div>
+
+        {/* Desktop Table View */}
+        <div className="hidden lg:block bg-[#181f32] rounded-2xl shadow-lg border border-[#232b3e] overflow-hidden">
           <div className="overflow-x-auto">
             <table className="w-full">
               <thead className="bg-[#232b3e]">
@@ -139,6 +239,8 @@ const SafePicks: React.FC = () => {
                 ) : (
                   filteredPicks.map((pick) => {
                     const [teamA, teamB] = getTeams(pick.title);
+                    const isAdded = isBetAdded(pick.id, 'safepicks');
+                    
                     return (
                       <tr key={pick.id} className="hover:bg-[#232b3e]/30 transition-colors">
                         <td className="px-6 py-4 whitespace-nowrap">
@@ -151,11 +253,23 @@ const SafePicks: React.FC = () => {
                         </td>
                         <td className="px-6 py-4 whitespace-nowrap">
                           <div className="flex items-center gap-3">
-                            <img src={teamLogos[teamA] || genielogo.src} alt={teamA} className="w-6 h-6 rounded-full bg-[#232b3e] object-contain" />
+                            <Image 
+                              src={teamLogos[teamA] || genielogo.src} 
+                              alt={teamA} 
+                              width={24} 
+                              height={24} 
+                              className="rounded-full bg-[#232b3e] object-contain" 
+                            />
                             <span className="text-sm font-medium text-[#f5f6fa]">{teamA}</span>
                             <span className="text-[#a0aec0] font-bold">vs</span>
                             <span className="text-sm font-medium text-[#f5f6fa]">{teamB}</span>
-                            <img src={teamLogos[teamB] || genielogo.src} alt={teamB} className="w-6 h-6 rounded-full bg-[#232b3e] object-contain" />
+                            <Image 
+                              src={teamLogos[teamB] || genielogo.src} 
+                              alt={teamB} 
+                              width={24} 
+                              height={24} 
+                              className="rounded-full bg-[#232b3e] object-contain" 
+                            />
                           </div>
                         </td>
                         <td className="px-6 py-4 whitespace-nowrap">
@@ -179,18 +293,13 @@ const SafePicks: React.FC = () => {
                           <span className="text-sm text-[#a0aec0]">{formatDate(pick.date)}</span>
                         </td>
                         <td className="px-6 py-4 whitespace-nowrap">
-                          {(() => {
-                            const isAdded = useAppSelector(selectIsBetAdded(pick.id, 'safepicks'));
-                            return (
-                              <button
-                                onClick={() => handleAddToBets(pick)}
-                                className={`${isAdded ? 'bg-green-500 text-white' : 'bg-gold text-[#232b3e]'} px-3 py-1 rounded-lg text-xs font-semibold transition-colors`}
-                                disabled={isAdded}
-                              >
-                                {isAdded ? 'Added to Your Bets' : 'Add to Your Bets'}
-                              </button>
-                            );
-                          })()}
+                          <button
+                            onClick={() => handleAddToBets(pick)}
+                            className={`${isAdded ? 'bg-green-500 text-white' : 'bg-gold text-[#232b3e]'} px-3 py-1 rounded-lg text-xs font-semibold transition-colors`}
+                            disabled={isAdded}
+                          >
+                            {isAdded ? 'Added to Your Bets' : 'Add to Your Bets'}
+                          </button>
                         </td>
                       </tr>
                     );

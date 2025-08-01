@@ -1,4 +1,5 @@
 import React, { useRef, useState } from "react";
+import Image from 'next/image';
 
 const mockUser = {
   name: "Nate Genie",
@@ -58,11 +59,11 @@ const ProfileModal: React.FC = () => {
   };
 
   return (
-    <div className="relative z-10 bg-[#181f32] rounded-2xl shadow-xl border border-[#232b3e] w-full max-w-xl md:w-[500px] min-h-[420px] flex flex-col items-stretch">
+    <div className="relative z-10 bg-[#181f32] rounded-xl md:rounded-2xl shadow-xl border border-[#232b3e] w-full max-w-sm md:max-w-xl mx-4 md:mx-auto min-h-[420px] flex flex-col items-stretch">
       {/* Close Button */}
       <button
-        className="absolute top-4 right-4 z-20 bg-[#232b3e] text-[#f5f6fa] rounded-full p-2 hover:bg-primary hover:text-[#232b3e] transition-all duration-200 shadow border border-[#3a4151]"
-        style={{ width: 36, height: 36 }}
+        className="absolute top-3 md:top-4 right-3 md:right-4 z-20 bg-[#232b3e] text-[#f5f6fa] rounded-full p-1.5 md:p-2 hover:bg-primary hover:text-[#232b3e] transition-all duration-200 shadow border border-[#3a4151]"
+        style={{ width: 32, height: 32 }}
         onClick={() => dispatch(closeModal())}
         aria-label="Close profile modal"
       >
@@ -71,11 +72,11 @@ const ProfileModal: React.FC = () => {
         </svg>
       </button>
       {/* Tabs */}
-      <div className="flex border-b border-[#232b3e] overflow-x-auto no-scrollbar bg-[#181f32] pr-16">
+      <div className="flex border-b border-[#232b3e] overflow-x-auto no-scrollbar bg-[#181f32] pr-12 md:pr-16">
         {TABS.map((t) => (
           <button
             key={t.key}
-            className={`flex-1 min-w-[120px] py-4 px-4 text-lg font-semibold transition-colors whitespace-nowrap
+            className={`flex-1 min-w-[80px] md:min-w-[120px] py-3 md:py-4 px-2 md:px-4 text-sm md:text-lg font-semibold transition-colors whitespace-nowrap
               ${tab === t.key ? "text-primary border-b-4 border-primary bg-[#181f32]" : "text-[#a0aec0] hover:text-primary hover:bg-[#232b3e]/40"}`}
             onClick={() => setTab(t.key)}
             style={{ outline: 'none' }}
@@ -84,26 +85,28 @@ const ProfileModal: React.FC = () => {
           </button>
         ))}
       </div>
-      <div className="h-1 w-full bg-gradient-to-r from-primary/10 to-transparent mb-6" />
-      <div className="p-10 md:p-12 flex-1 overflow-y-auto">
+      <div className="h-1 w-full bg-gradient-to-r from-primary/10 to-transparent mb-4 md:mb-6" />
+      <div className="p-6 md:p-10 lg:p-12 flex-1 overflow-y-auto">
         {tab === "profile" && (
           <>
-            <h2 className="text-2xl font-bold text-primary mb-6">Edit Profile</h2>
-            <div className="flex flex-col items-center mb-6">
+            <h2 className="text-xl md:text-2xl font-bold text-primary mb-4 md:mb-6">Edit Profile</h2>
+            <div className="flex flex-col items-center mb-4 md:mb-6">
               <div className="relative group mb-2">
-                <img
+                <Image
                   src={avatar || "/genielogo.png"}
                   alt="Profile"
-                  className="w-24 h-24 rounded-full object-cover border-4 border-gold bg-[#232b3e] shadow-lg cursor-pointer"
+                  width={96}
+                  height={96}
+                  className="w-20 h-20 md:w-24 md:h-24 rounded-full object-cover border-4 border-gold bg-[#232b3e] shadow-lg cursor-pointer"
                   onClick={() => fileInputRef.current?.click()}
                 />
                 <button
-                  className="absolute bottom-2 right-2 bg-primary text-white rounded-full p-1 shadow hover:bg-gold transition"
+                  className="absolute bottom-1 md:bottom-2 right-1 md:right-2 bg-primary text-white rounded-full p-1 shadow hover:bg-gold transition"
                   onClick={() => fileInputRef.current?.click()}
                   title="Change profile picture"
                   type="button"
                 >
-                  <span className="text-lg">✏️</span>
+                  <span className="text-sm md:text-lg">✏️</span>
                 </button>
                 <input
                   ref={fileInputRef}
@@ -115,11 +118,11 @@ const ProfileModal: React.FC = () => {
               </div>
               <span className="text-[#a0aec0] text-xs">Click to change</span>
             </div>
-            <form className="w-full flex flex-col gap-4" onSubmit={e => { e.preventDefault(); handleSave(); }}>
+            <form className="w-full flex flex-col gap-3 md:gap-4" onSubmit={e => { e.preventDefault(); handleSave(); }}>
               <div>
                 <label className="block text-[#a0aec0] text-sm mb-1">Display Name</label>
                 <input
-                  className="w-full px-4 py-2 rounded-lg bg-[#232b3e] text-[#f5f6fa] border border-[#232b3e] focus:outline-none focus:border-primary"
+                  className="w-full px-3 md:px-4 py-2 rounded-lg bg-[#232b3e] text-[#f5f6fa] border border-[#232b3e] focus:outline-none focus:border-primary text-sm md:text-base"
                   value={name}
                   onChange={e => setName(e.target.value)}
                   required
@@ -128,24 +131,24 @@ const ProfileModal: React.FC = () => {
               <div>
                 <label className="block text-[#a0aec0] text-sm mb-1">Email</label>
                 <input
-                  className="w-full px-4 py-2 rounded-lg bg-[#232b3e] text-[#f5f6fa] border border-[#232b3e] focus:outline-none focus:border-primary"
+                  className="w-full px-3 md:px-4 py-2 rounded-lg bg-[#232b3e] text-[#f5f6fa] border border-[#232b3e] focus:outline-none focus:border-primary text-sm md:text-base"
                   value={email}
                   onChange={e => setEmail(e.target.value)}
                   type="email"
                   required
                 />
               </div>
-              <div className="flex gap-4 mt-6">
+              <div className="flex gap-3 md:gap-4 mt-4 md:mt-6">
                 <button
                   type="submit"
-                  className="flex-1 bg-primary text-white py-2 rounded-lg font-semibold hover:bg-gold hover:text-[#232b3e] transition-colors disabled:opacity-60"
+                  className="flex-1 bg-primary text-white py-2 rounded-lg font-semibold hover:bg-gold hover:text-[#232b3e] transition-colors disabled:opacity-60 text-sm md:text-base"
                   disabled={saving}
                 >
                   {saving ? "Saving..." : "Save"}
                 </button>
                 <button
                   type="button"
-                  className="flex-1 bg-[#232b3e] text-[#f5f6fa] py-2 rounded-lg font-semibold border border-[#232b3e] hover:bg-[#232b3e]/70 transition-colors"
+                  className="flex-1 bg-[#232b3e] text-[#f5f6fa] py-2 rounded-lg font-semibold border border-[#232b3e] hover:bg-[#232b3e]/70 transition-colors text-sm md:text-base"
                   onClick={() => window.location.reload()}
                 >
                   Cancel
@@ -156,96 +159,102 @@ const ProfileModal: React.FC = () => {
         )}
         {tab === "subscription" && (
           <div>
-            <h2 className="text-2xl font-bold text-primary mb-6">Subscription</h2>
+            <h2 className="text-xl md:text-2xl font-bold text-primary mb-4 md:mb-6">Subscription</h2>
             <div className="mb-4">
-              <div className="text-lg text-[#f5f6fa] font-semibold">Current Plan: <span className="text-gold">{mockUser.plan}</span></div>
+              <div className="text-base md:text-lg text-[#f5f6fa] font-semibold">Current Plan: <span className="text-gold">{mockUser.plan}</span></div>
               <div className="text-sm text-[#a0aec0]">Renews on: {mockUser.renewal}</div>
             </div>
-            <button className="w-full bg-gold text-[#232b3e] py-2 rounded-lg font-semibold hover:bg-primary hover:text-gold transition-colors mb-2">Change Plan</button>
-            <button className="w-full bg-[#232b3e] text-red-400 py-2 rounded-lg font-semibold border border-[#232b3e] hover:bg-[#232b3e]/70 transition-colors">Cancel Subscription</button>
+            <button className="w-full bg-gold text-[#232b3e] py-2 rounded-lg font-semibold hover:bg-primary hover:text-gold transition-colors mb-2 text-sm md:text-base">Change Plan</button>
+            <button className="w-full bg-[#232b3e] text-red-400 py-2 rounded-lg font-semibold border border-[#232b3e] hover:bg-[#232b3e]/70 transition-colors text-sm md:text-base">Cancel Subscription</button>
           </div>
         )}
         {tab === "payment" && (
           <div>
-            <h2 className="text-2xl font-bold text-primary mb-6">Payment Method</h2>
+            <h2 className="text-xl md:text-2xl font-bold text-primary mb-4 md:mb-6">Payment Method</h2>
             <div className="mb-4">
-              <div className="text-lg text-[#f5f6fa] font-semibold">Card on file:</div>
-              <div className="text-base text-[#a0aec0] mb-2">{mockUser.card}</div>
+              <div className="text-base md:text-lg text-[#f5f6fa] font-semibold">Card on file:</div>
+              <div className="text-sm md:text-base text-[#a0aec0] mb-2">{mockUser.card}</div>
             </div>
-            <form className="flex flex-col gap-4">
+            <form className="flex flex-col gap-3 md:gap-4">
               <input
-                className="w-full px-4 py-2 rounded-lg bg-[#232b3e] text-[#f5f6fa] border border-[#232b3e] focus:outline-none focus:border-primary"
+                className="w-full px-3 md:px-4 py-2 rounded-lg bg-[#232b3e] text-[#f5f6fa] border border-[#232b3e] focus:outline-none focus:border-primary text-sm md:text-base"
                 placeholder="Card Number"
                 type="text"
                 maxLength={19}
               />
               <div className="flex gap-2">
                 <input
-                  className="w-full px-4 py-2 rounded-lg bg-[#232b3e] text-[#f5f6fa] border border-[#232b3e] focus:outline-none focus:border-primary"
+                  className="w-full px-3 md:px-4 py-2 rounded-lg bg-[#232b3e] text-[#f5f6fa] border border-[#232b3e] focus:outline-none focus:border-primary text-sm md:text-base"
                   placeholder="MM/YY"
                   type="text"
                   maxLength={5}
                 />
                 <input
-                  className="w-full px-4 py-2 rounded-lg bg-[#232b3e] text-[#f5f6fa] border border-[#232b3e] focus:outline-none focus:border-primary"
+                  className="w-full px-3 md:px-4 py-2 rounded-lg bg-[#232b3e] text-[#f5f6fa] border border-[#232b3e] focus:outline-none focus:border-primary text-sm md:text-base"
                   placeholder="CVC"
                   type="text"
                   maxLength={4}
                 />
               </div>
-              <button className="w-full bg-primary text-white py-2 rounded-lg font-semibold hover:bg-gold hover:text-[#232b3e] transition-colors mt-2">Update Card</button>
+              <button className="w-full bg-primary text-white py-2 rounded-lg font-semibold hover:bg-gold hover:text-[#232b3e] transition-colors mt-2 text-sm md:text-base">Update Card</button>
             </form>
           </div>
         )}
         {tab === "sportsbooks" && (
           <div>
-            <h2 className="text-2xl font-bold text-primary mb-6">Connected Sportsbooks</h2>
-            <div className="flex flex-col gap-4">
+            <h2 className="text-xl md:text-2xl font-bold text-primary mb-4 md:mb-6">Connected Sportsbooks</h2>
+            <div className="flex flex-col gap-3 md:gap-4">
               {SPORTSBOOKS.map((sb, idx) => (
-                <div key={sb.name} className="flex items-center justify-between bg-[#232b3e] rounded-lg px-4 py-3">
-                  <div className="flex items-center gap-3">
-                    <img src={sb.icon} alt={sb.name} className="w-8 h-8 rounded bg-white object-contain" />
-                    <span className="text-[#f5f6fa] font-semibold">{sb.name}</span>
+                <div key={sb.name} className="flex items-center justify-between bg-[#232b3e] rounded-lg px-3 md:px-4 py-3">
+                  <div className="flex items-center gap-2 md:gap-3">
+                                         <Image
+                       src={sb.icon}
+                       alt={sb.name}
+                       width={32}
+                       height={32}
+                       className="w-6 h-6 md:w-8 md:h-8 rounded bg-white object-contain"
+                     />
+                    <span className="text-sm md:text-base text-[#f5f6fa] font-semibold">{sb.name}</span>
                   </div>
                   {/* Simulate connection status for demo */}
                   {idx % 2 === 0 ? (
-                    <div className="flex items-center gap-2">
+                    <div className="flex items-center gap-1 md:gap-2">
                       <span className="text-green-400 text-xs font-bold">Connected</span>
-                      <button className="bg-[#181f32] text-[#f5f6fa] px-3 py-1 rounded hover:bg-red-500 hover:text-white transition">Disconnect</button>
-                      <button className="bg-primary text-white px-3 py-1 rounded hover:bg-gold hover:text-[#232b3e] transition">Sync</button>
+                      <button className="bg-[#181f32] text-[#f5f6fa] px-2 md:px-3 py-1 rounded hover:bg-red-500 hover:text-white transition text-xs md:text-sm">Disconnect</button>
+                      <button className="bg-primary text-white px-2 md:px-3 py-1 rounded hover:bg-gold hover:text-[#232b3e] transition text-xs md:text-sm">Sync</button>
                     </div>
                   ) : (
-                    <button className="bg-primary text-white px-4 py-2 rounded-lg font-semibold hover:bg-gold hover:text-[#232b3e] transition">Connect</button>
+                    <button className="bg-primary text-white px-3 md:px-4 py-2 rounded-lg font-semibold hover:bg-gold hover:text-[#232b3e] transition text-sm md:text-base">Connect</button>
                   )}
                 </div>
               ))}
-              <button className="mt-4 w-full bg-[#232b3e] text-primary py-2 rounded-lg font-semibold border border-[#232b3e] hover:bg-primary hover:text-[#232b3e] transition-colors">+ Add Sportsbook</button>
+              <button className="mt-4 w-full bg-[#232b3e] text-primary py-2 rounded-lg font-semibold border border-[#232b3e] hover:bg-primary hover:text-[#232b3e] transition-colors text-sm md:text-base">+ Add Sportsbook</button>
             </div>
           </div>
         )}
         {tab === "settings" && (
           <div>
-            <h2 className="text-2xl font-bold text-primary mb-6">Account Settings</h2>
-            <form className="flex flex-col gap-6 max-w-md mx-auto">
+            <h2 className="text-xl md:text-2xl font-bold text-primary mb-4 md:mb-6">Account Settings</h2>
+            <form className="flex flex-col gap-4 md:gap-6 max-w-md mx-auto">
               {/* Change Password */}
               <div>
                 <label className="block text-[#a0aec0] text-sm mb-1">Change Password</label>
                 <input
-                  className="w-full px-4 py-2 rounded-lg bg-[#232b3e] text-[#f5f6fa] border border-[#232b3e] focus:outline-none focus:border-primary mb-2"
+                  className="w-full px-3 md:px-4 py-2 rounded-lg bg-[#232b3e] text-[#f5f6fa] border border-[#232b3e] focus:outline-none focus:border-primary mb-2 text-sm md:text-base"
                   type="password"
                   placeholder="Current Password"
                 />
                 <input
-                  className="w-full px-4 py-2 rounded-lg bg-[#232b3e] text-[#f5f6fa] border border-[#232b3e] focus:outline-none focus:border-primary mb-2"
+                  className="w-full px-3 md:px-4 py-2 rounded-lg bg-[#232b3e] text-[#f5f6fa] border border-[#232b3e] focus:outline-none focus:border-primary mb-2 text-sm md:text-base"
                   type="password"
                   placeholder="New Password"
                 />
                 <input
-                  className="w-full px-4 py-2 rounded-lg bg-[#232b3e] text-[#f5f6fa] border border-[#232b3e] focus:outline-none focus:border-primary"
+                  className="w-full px-3 md:px-4 py-2 rounded-lg bg-[#232b3e] text-[#f5f6fa] border border-[#232b3e] focus:outline-none focus:border-primary text-sm md:text-base"
                   type="password"
                   placeholder="Confirm New Password"
                 />
-                <button type="button" className="mt-2 w-full bg-primary text-white py-2 rounded-lg font-semibold hover:bg-gold hover:text-[#232b3e] transition-colors">Update Password</button>
+                <button type="button" className="mt-2 w-full bg-primary text-white py-2 rounded-lg font-semibold hover:bg-gold hover:text-[#232b3e] transition-colors text-sm md:text-base">Update Password</button>
               </div>
               {/* Notifications Toggle */}
               <div className="flex items-center justify-between">
@@ -258,13 +267,13 @@ const ProfileModal: React.FC = () => {
                 <input type="checkbox" className="form-checkbox h-5 w-5 text-primary rounded focus:ring-primary" />
               </div>
               {/* Download Data */}
-              <button type="button" className="w-full bg-[#232b3e] text-primary py-2 rounded-lg font-semibold border border-[#232b3e] hover:bg-primary hover:text-[#232b3e] transition-colors">Download Account Data</button>
+              <button type="button" className="w-full bg-[#232b3e] text-primary py-2 rounded-lg font-semibold border border-[#232b3e] hover:bg-primary hover:text-[#232b3e] transition-colors text-sm md:text-base">Download Account Data</button>
               {/* Log out all devices */}
-              <button type="button" className="w-full bg-[#232b3e] text-[#f5f6fa] py-2 rounded-lg font-semibold border border-[#232b3e] hover:bg-gold hover:text-[#232b3e] transition-colors">Log Out of All Devices</button>
+              <button type="button" className="w-full bg-[#232b3e] text-[#f5f6fa] py-2 rounded-lg font-semibold border border-[#232b3e] hover:bg-gold hover:text-[#232b3e] transition-colors text-sm md:text-base">Log Out of All Devices</button>
               {/* Danger Zone */}
-              <div className="mt-8 border-t border-[#232b3e] pt-6">
+              <div className="mt-6 md:mt-8 border-t border-[#232b3e] pt-4 md:pt-6">
                 <div className="text-red-400 font-semibold mb-2">Danger Zone</div>
-                <button type="button" className="w-full bg-[#232b3e] text-red-400 py-2 rounded-lg font-semibold border border-[#232b3e] hover:bg-red-900/30 transition-colors">Delete Account</button>
+                <button type="button" className="w-full bg-[#232b3e] text-red-400 py-2 rounded-lg font-semibold border border-[#232b3e] hover:bg-red-900/30 transition-colors text-sm md:text-base">Delete Account</button>
                 <div className="text-xs text-[#a0aec0] mt-2">This action is irreversible. All your data will be permanently deleted.</div>
               </div>
             </form>

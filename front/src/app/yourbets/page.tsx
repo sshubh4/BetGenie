@@ -200,69 +200,74 @@ const YourBets: React.FC = () => {
     }
   };
 
+  const formatDate = (dateString: string) => {
+    const date = new Date(dateString);
+    return date.toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
+  };
+
   return (
     <DashboardLayout>
-      <div className="bg-[#101624] px-4 md:px-8 py-8 w-full">
+      <div className="bg-[#101624] px-4 md:px-8 py-4 md:py-8 w-full">
         {/* Header */}
-        <div className="mb-8">
-          <h1 className="text-4xl font-extrabold text-primary mb-2">Your Bets</h1>
-          <p className="text-[#a0aec0] text-lg">Track your AI picks and performance</p>
+        <div className="mb-6 md:mb-8">
+          <h1 className="text-2xl md:text-4xl font-extrabold text-primary mb-2">Your Bets</h1>
+          <p className="text-[#a0aec0] text-sm md:text-lg">Track your AI picks and performance</p>
         </div>
 
         {/* Performance Summary */}
-        <section className="mb-10">
-          <h2 className="text-2xl font-bold text-primary mb-6 tracking-wide">Performance Summary</h2>
-          <div className="grid grid-cols-2 md:grid-cols-4 gap-8">
-            <div className="rounded-2xl shadow-lg border border-[#232b3e] bg-gradient-to-br from-[#181f32] to-[#232b3e] p-6 flex flex-col items-center">
-              <div className="text-3xl font-bold text-gold mb-2 drop-shadow">{stats.totalProfit > 0 ? '+' : ''}{stats.totalProfit.toFixed(1)}u</div>
-              <div className="text-[#f5f6fa] text-lg">Total Profit</div>
+        <section className="mb-8 md:mb-10">
+          <h2 className="text-xl md:text-2xl font-bold text-primary mb-4 md:mb-6 tracking-wide">Performance Summary</h2>
+          <div className="grid grid-cols-2 md:grid-cols-4 gap-4 md:gap-8">
+            <div className="rounded-xl md:rounded-2xl shadow-lg border border-[#232b3e] bg-gradient-to-br from-[#181f32] to-[#232b3e] p-4 md:p-6 flex flex-col items-center">
+              <div className="text-xl md:text-3xl font-bold text-gold mb-1 md:mb-2 drop-shadow">{stats.totalProfit > 0 ? '+' : ''}{stats.totalProfit.toFixed(1)}u</div>
+              <div className="text-[#f5f6fa] text-sm md:text-lg">Total Profit</div>
             </div>
-            <div className="rounded-2xl shadow-lg border border-[#232b3e] bg-gradient-to-br from-[#181f32] to-[#232b3e] p-6 flex flex-col items-center">
-              <div className="text-3xl font-bold text-green-400 mb-2 drop-shadow">{stats.winRate.toFixed(1)}%</div>
-              <div className="text-[#f5f6fa] text-lg">Win Rate</div>
+            <div className="rounded-xl md:rounded-2xl shadow-lg border border-[#232b3e] bg-gradient-to-br from-[#181f32] to-[#232b3e] p-4 md:p-6 flex flex-col items-center">
+              <div className="text-xl md:text-3xl font-bold text-green-400 mb-1 md:mb-2 drop-shadow">{stats.winRate.toFixed(1)}%</div>
+              <div className="text-[#f5f6fa] text-sm md:text-lg">Win Rate</div>
             </div>
-            <div className="rounded-2xl shadow-lg border border-[#232b3e] bg-gradient-to-br from-[#181f32] to-[#232b3e] p-6 flex flex-col items-center">
-              <div className="text-3xl font-bold text-blue-400 mb-2 drop-shadow">{stats.completedBets}</div>
-              <div className="text-[#f5f6fa] text-lg">Completed Bets</div>
+            <div className="rounded-xl md:rounded-2xl shadow-lg border border-[#232b3e] bg-gradient-to-br from-[#181f32] to-[#232b3e] p-4 md:p-6 flex flex-col items-center">
+              <div className="text-xl md:text-3xl font-bold text-blue-400 mb-1 md:mb-2 drop-shadow">{stats.completedBets}</div>
+              <div className="text-[#f5f6fa] text-sm md:text-lg">Completed Bets</div>
             </div>
-            <div className="rounded-2xl shadow-lg border border-[#232b3e] bg-gradient-to-br from-[#181f32] to-[#232b3e] p-6 flex flex-col items-center">
-              <div className="text-3xl font-bold text-primary mb-2 drop-shadow">{stats.roi > 0 ? '+' : ''}{stats.roi.toFixed(1)}%</div>
-              <div className="text-[#f5f6fa] text-lg">ROI</div>
+            <div className="rounded-xl md:rounded-2xl shadow-lg border border-[#232b3e] bg-gradient-to-br from-[#181f32] to-[#232b3e] p-4 md:p-6 flex flex-col items-center">
+              <div className="text-xl md:text-3xl font-bold text-primary mb-1 md:mb-2 drop-shadow">{stats.roi > 0 ? '+' : ''}{stats.roi.toFixed(1)}%</div>
+              <div className="text-[#f5f6fa] text-sm md:text-lg">ROI</div>
             </div>
           </div>
         </section>
 
         {/* Filters */}
-        <section className="mb-8">
-          <div className="bg-[#181f32] rounded-2xl px-6 py-4 flex flex-wrap items-center gap-4 shadow border border-[#232b3e]">
-            <div className="flex gap-2">
+        <section className="mb-6 md:mb-8">
+          <div className="bg-[#181f32] rounded-xl md:rounded-2xl px-4 md:px-6 py-4 flex flex-col md:flex-row md:items-center gap-4 shadow border border-[#232b3e]">
+            <div className="flex flex-wrap gap-2">
               <button
-                className={`px-4 py-2 rounded-lg font-semibold text-sm transition ${statusFilter === 'all' ? 'bg-primary text-[#232b3e]' : 'bg-[#232b3e] text-[#f5f6fa] hover:bg-primary/20'}`}
+                className={`px-3 md:px-4 py-2 rounded-lg font-semibold text-xs md:text-sm transition ${statusFilter === 'all' ? 'bg-primary text-[#232b3e]' : 'bg-[#232b3e] text-[#f5f6fa] hover:bg-primary/20'}`}
                 onClick={() => setStatusFilter('all')}
               >
                 All
               </button>
               <button
-                className={`px-4 py-2 rounded-lg font-semibold text-sm transition ${statusFilter === 'pending' ? 'bg-primary text-[#232b3e]' : 'bg-[#232b3e] text-[#f5f6fa] hover:bg-primary/20'}`}
+                className={`px-3 md:px-4 py-2 rounded-lg font-semibold text-xs md:text-sm transition ${statusFilter === 'pending' ? 'bg-primary text-[#232b3e]' : 'bg-[#232b3e] text-[#f5f6fa] hover:bg-primary/20'}`}
                 onClick={() => setStatusFilter('pending')}
               >
                 Pending
               </button>
               <button
-                className={`px-4 py-2 rounded-lg font-semibold text-sm transition ${statusFilter === 'won' ? 'bg-primary text-[#232b3e]' : 'bg-[#232b3e] text-[#f5f6fa] hover:bg-primary/20'}`}
+                className={`px-3 md:px-4 py-2 rounded-lg font-semibold text-xs md:text-sm transition ${statusFilter === 'won' ? 'bg-primary text-[#232b3e]' : 'bg-[#232b3e] text-[#f5f6fa] hover:bg-primary/20'}`}
                 onClick={() => setStatusFilter('won')}
               >
                 Won
               </button>
               <button
-                className={`px-4 py-2 rounded-lg font-semibold text-sm transition ${statusFilter === 'lost' ? 'bg-primary text-[#232b3e]' : 'bg-[#232b3e] text-[#f5f6fa] hover:bg-primary/20'}`}
+                className={`px-3 md:px-4 py-2 rounded-lg font-semibold text-xs md:text-sm transition ${statusFilter === 'lost' ? 'bg-primary text-[#232b3e]' : 'bg-[#232b3e] text-[#f5f6fa] hover:bg-primary/20'}`}
                 onClick={() => setStatusFilter('lost')}
               >
                 Lost
               </button>
             </div>
             <select
-              className="bg-[#232b3e] text-[#f5f6fa] border border-[#232b3e] rounded-lg px-3 py-2 focus:outline-none"
+              className="bg-[#232b3e] text-[#f5f6fa] border border-[#232b3e] rounded-lg px-3 py-2 focus:outline-none text-sm md:text-base"
               value={sportFilter}
               onChange={(e) => setSportFilter(e.target.value)}
             >
@@ -275,8 +280,95 @@ const YourBets: React.FC = () => {
           </div>
         </section>
 
-        {/* Bets Table */}
-        <section>
+        {/* Mobile Cards View */}
+        <div className="lg:hidden space-y-4">
+          {filteredBets.length === 0 ? (
+            <div className="text-center py-12">
+              <div className="text-6xl mb-4">🎯</div>
+              <h3 className="text-xl font-semibold text-[#f5f6fa] mb-2">No bets found</h3>
+              <p className="text-[#a0aec0] mb-6">Start adding AI picks to your bets to track your performance!</p>
+              <a href="/aipicks" className="bg-primary text-white px-6 py-3 rounded-lg font-semibold hover:bg-gold hover:text-[#232b3e] transition-colors">
+                Browse AI Picks
+              </a>
+            </div>
+          ) : (
+            filteredBets.map((bet) => (
+              <div key={bet.id} className="bg-[#181f32] rounded-xl shadow-lg border border-[#232b3e] p-4">
+                {/* Header */}
+                <div className="flex items-center justify-between mb-3">
+                  <div className="flex items-center gap-2">
+                    <span className="text-sm font-medium text-[#f5f6fa]">{bet.sport}</span>
+                  </div>
+                  <span className={`inline-flex px-2 py-1 text-xs font-semibold rounded-full border ${getStatusBg(bet.status)} ${getStatusColor(bet.status)}`}>
+                    {bet.status.toUpperCase()}
+                  </span>
+                </div>
+
+                {/* Matchup */}
+                <div className="mb-3">
+                  <span className="text-sm font-medium text-[#f5f6fa]">{bet.matchup}</span>
+                </div>
+
+                {/* Pick */}
+                <div className="mb-3">
+                  <span className="text-sm font-bold text-green-400">{bet.pick}</span>
+                </div>
+
+                {/* Stats Grid */}
+                <div className="grid grid-cols-2 gap-3 mb-4">
+                  <div>
+                    <div className="text-xs text-[#a0aec0] mb-1">Confidence</div>
+                    <div className="flex items-center gap-2">
+                      <span className="text-sm font-medium text-[#f5f6fa]">{bet.confidence}%</span>
+                      <div className="w-12 h-1 bg-[#232b3e] rounded-full overflow-hidden">
+                        <div
+                          className="h-1 bg-green-400 rounded-full"
+                          style={{ width: `${bet.confidence}%` }}
+                        />
+                      </div>
+                    </div>
+                  </div>
+                  <div>
+                    <div className="text-xs text-[#a0aec0] mb-1">Odds</div>
+                    <span className="text-sm font-medium text-primary">{bet.odds}</span>
+                  </div>
+                  <div>
+                    <div className="text-xs text-[#a0aec0] mb-1">Units</div>
+                    <span className="text-sm font-medium text-gold">{bet.units}u</span>
+                  </div>
+                  <div>
+                    <div className="text-xs text-[#a0aec0] mb-1">Profit</div>
+                    <span className={`text-sm font-bold ${bet.profit && bet.profit > 0 ? 'text-green-400' : bet.profit && bet.profit < 0 ? 'text-red-400' : 'text-[#a0aec0]'}`}>
+                      {bet.profit !== undefined ? (bet.profit > 0 ? '+' : '') + bet.profit.toFixed(1) + 'u' : '-'}
+                    </span>
+                  </div>
+                </div>
+
+                {/* Result */}
+                {bet.result && (
+                  <div className="mb-3">
+                    <div className="text-xs text-[#a0aec0] mb-1">Result</div>
+                    <span className="text-sm text-[#a0aec0]">{bet.result}</span>
+                  </div>
+                )}
+
+                {/* Date and Action */}
+                <div className="flex items-center justify-between">
+                  <span className="text-xs text-[#a0aec0]">{formatDate(bet.date)}</span>
+                  <button
+                    onClick={() => handleRemoveBet(bet.id, bet.source || 'aipicks')}
+                    className="bg-red-500 text-white px-3 py-1 rounded-lg text-xs font-semibold hover:bg-red-600 transition-colors"
+                  >
+                    Remove
+                  </button>
+                </div>
+              </div>
+            ))
+          )}
+        </div>
+
+        {/* Desktop Table View */}
+        <section className="hidden lg:block">
           <div className="bg-[#181f32] rounded-2xl shadow-lg border border-[#232b3e] overflow-hidden">
             <div className="overflow-x-auto">
               <table className="w-full">
@@ -351,18 +443,6 @@ const YourBets: React.FC = () => {
             </div>
           </div>
         </section>
-
-        {/* Empty State */}
-        {filteredBets.length === 0 && (
-          <div className="text-center py-12">
-            <div className="text-6xl mb-4">🎯</div>
-            <h3 className="text-xl font-semibold text-[#f5f6fa] mb-2">No bets found</h3>
-            <p className="text-[#a0aec0] mb-6">Start adding AI picks to your bets to track your performance!</p>
-            <a href="/aipicks" className="bg-primary text-white px-6 py-3 rounded-lg font-semibold hover:bg-gold hover:text-[#232b3e] transition-colors">
-              Browse AI Picks
-            </a>
-          </div>
-        )}
       </div>
     </DashboardLayout>
   );
