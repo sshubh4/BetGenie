@@ -187,7 +187,7 @@ const SafePicks: React.FC = () => {
                             return (
                               <button
                                 onClick={() => handleAddToBets(pick)}
-                                className={`${isAdded ? 'bg-green-500 text-white' : 'bg-gold text-[#FFFFFF]'} px-3 py-1 rounded-lg text-xs font-semibold transition-colors`}
+                                className={`${isAdded ? 'bg-green-500 text-white' : 'bg-yellow-500 text-[#FFFFFF]'} px-3 py-1 rounded-lg text-xs font-semibold transition-colors`}
                                 disabled={isAdded}
                               >
                                 {isAdded ? 'Added to Your Bets' : 'Add to Your Bets'}
