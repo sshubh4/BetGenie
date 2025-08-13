@@ -5,7 +5,7 @@ import { create } from 'zustand';
 import { useEffect, useRef, useState } from 'react';
 import { shallow } from 'zustand/shallow';
 
-export type ModalType = "" | "login" | "signup"; 
+export type ModalType = "" | "login" | "signup" | "profile" | "notifications" | "settings";
 // ↳ Add more string literals here as you create more modal variants.
 
 interface ModalState {

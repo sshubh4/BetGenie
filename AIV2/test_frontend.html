@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Test BetGenie API</title>
+</head>
+<body>
+    <h1>BetGenie API Test</h1>
+    <button onclick="addTestData()">Add Test Data</button>
+    <button onclick="getData()">Get Current Data</button>
+    <pre id="output"></pre>
+
+    <script>
+        const output = document.getElementById('output');
+        
+        const testPicks = [
+            {
+                sport: "NBA",
+                matchup: "Lakers vs Warriors",
+                pick: "Lakers to win",
+                confidence: 85,
+                odds: "+150",
+                date: "2024-12-27"
+            },
+            {
+                sport: "NFL", 
+                matchup: "Chiefs vs Bills",
+                pick: "Chiefs -3.5",
+                confidence: 92,
+                odds: "-110",
+                date: "2024-12-27"
+            },
+            {
+                sport: "MLB",
+                matchup: "Yankees vs Red Sox", 
+                pick: "Over 8.5 runs",
+                confidence: 78,
+                odds: "+120",
+                date: "2024-12-27"
+            }
+        ];
+
+        async function addTestData() {
+            output.textContent = 'Adding test data...\n';
+            
+            for (const pick of testPicks) {
+                try {
+                    const response = await fetch('http://localhost:8080/aipicks', {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json',
+                        },
+                        body: JSON.stringify(pick)
+                    });
+                    
+                    if (response.ok) {
+                        output.textContent += `✅ Added: ${pick.matchup}\n`;
+                    } else {
+                        output.textContent += `❌ Failed: ${pick.matchup} - ${response.status}\n`;
+                    }
+                } catch (error) {
+                    output.textContent += `❌ Error: ${error.message}\n`;
+                }
+            }
+            
+            // Get updated data
+            await getData();
+        }
+
+        async function getData() {
+            try {
+                const response = await fetch('http://localhost:8080/aipicks');
+                const data = await response.json();
+                output.textContent += '\n📊 Current database data:\n';
+                output.textContent += JSON.stringify(data, null, 2);
+            } catch (error) {
+                output.textContent += `❌ Error getting data: ${error.message}`;
+            }
+        }
+    </script>
+</body>
+</html> 

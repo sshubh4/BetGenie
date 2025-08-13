@@ -1,60 +1,23 @@
 "use client";
-import React, { useMemo } from "react";
+import React, { useMemo, useEffect, useState } from "react";
 import genielogo from '@/images/genielogo.png';
 import DashboardLayout from '../dashboard-layout';
+import { useAppDispatch, useAppSelector } from '@/store/hooks';
+import { addBet, selectIsBetAdded } from '@/store/betsSlice';
 
-const safePicks = [
-  {
-    id: 1,
-    sport: "Basketball",
-    title: "Warriors vs Rockets",
-    pick: "Warriors ML",
-    confidence: 95,
-    odds: -600,
-    histWinRate: 98,
-    date: "2024-04-28",
-  },
-  {
-    id: 2,
-    sport: "Football",
-    title: "PSG vs Angers",
-    pick: "PSG ML",
-    confidence: 93,
-    odds: -750,
-    histWinRate: 97,
-    date: "2024-04-28",
-  },
-  {
-    id: 3,
-    sport: "Basketball",
-    title: "Celtics vs Pistons",
-    pick: "Celtics ML",
-    confidence: 92,
-    odds: -500,
-    histWinRate: 96,
-    date: "2024-04-28",
-  },
-  {
-    id: 4,
-    sport: "Football",
-    title: "Real Madrid vs Almeria",
-    pick: "Real Madrid ML",
-    confidence: 94,
-    odds: -650,
-    histWinRate: 97,
-    date: "2024-04-28",
-  },
-  {
-    id: 5,
-    sport: "Basketball",
-    title: "Bucks vs Hornets",
-    pick: "Bucks ML",
-    confidence: 91,
-    odds: -520,
-    histWinRate: 95,
-    date: "2024-04-28",
-  },
-];
+
+
+interface SafePick {
+  id: number;
+  sport: string;
+  matchup: string;
+  pick: string;
+  confidence: number;
+  odds: string;
+  historical_win_rate: number;
+  date: string;
+}
+
 
 const teamLogos: Record<string, string> = {
   'Warriors': 'https://upload.wikimedia.org/wikipedia/en/0/01/Golden_State_Warriors_logo.svg',
@@ -87,11 +50,68 @@ function getTeams(title: string) {
 }
 
 const SafePicks: React.FC = () => {
-  const filteredPicks = useMemo(() => safePicks.filter(p => p.odds <= -400), []);
+  const dispatch = useAppDispatch();
+  const [safePicks, setSafePicks] = useState<SafePick[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
 
-  const handleAddToBets = (pickId: number) => {
-    // TODO: Implement add to user's bets functionality
-    console.log(`Added safe pick ${pickId} to user's bets`);
+  // Fetch safe picks from backend
+  useEffect(() => {
+    const fetchSafePicks = async () => {
+      try {
+        setLoading(true);
+        const response = await fetch('http://localhost:8080/safepicks');
+        
+        if (!response.ok) {
+          throw new Error(`HTTP error! status: ${response.status}`);
+        }
+        
+        const data = await response.json();
+        
+        // Transform backend data to match frontend interface
+        const transformedPicks = data.map((pick: any, index: number) => ({
+          id: index + 1,
+          sport: pick.sport || 'Unknown',
+          matchup: pick.matchup || 'TBD',
+          pick: pick.pick || 'TBD',
+          confidence: pick.confidence || 0,
+          odds: pick.odds || '-400',
+          historical_win_rate: pick.historical_win_rate || pick.histWinRate || 0,
+          date: pick.date || new Date().toISOString().split('T')[0]
+        }));
+        
+        setSafePicks(transformedPicks);
+        setError(null);
+      } catch (err) {
+        console.error('Error fetching safe picks:', err);
+        setError('Failed to load safe picks. Please try again later.');
+        setSafePicks([]);
+      } finally {
+        setLoading(false);
+      }
+    };
+
+    fetchSafePicks();
+  }, []);
+
+  const filteredPicks = useMemo(() => {
+    return safePicks.filter(p => {
+      const numericOdds = parseInt(p.odds.replace(/[^\d-]/g, '')) || 0;
+      return numericOdds <= -400;
+    });
+  }, [safePicks]);
+
+  const handleAddToBets = (pick: SafePick) => {
+    dispatch(addBet({
+      id: pick.id,
+      sport: pick.sport,
+      title: pick.matchup,
+      pick: pick.pick,
+      confidence: pick.confidence,
+      odds: typeof pick.odds === 'string' ? parseInt(pick.odds.replace(/[^\d-]/g, '')) || 0 : pick.odds,
+      date: pick.date,
+      source: 'safepicks'
+    }));
   };
 
   return (
@@ -119,7 +139,19 @@ const SafePicks: React.FC = () => {
                 </tr>
               </thead>
               <tbody className="divide-y divide-[#232b3e]">
-                {filteredPicks.length === 0 ? (
+                {loading ? (
+                  <tr>
+                    <td colSpan={8} className="px-6 py-8 text-center text-[#8a8a8a]">
+                      Loading safe picks...
+                    </td>
+                  </tr>
+                ) : error ? (
+                  <tr>
+                    <td colSpan={8} className="px-6 py-8 text-center text-red-400">
+                      {error}
+                    </td>
+                  </tr>
+                ) : filteredPicks.length === 0 ? (
                   <tr>
                     <td colSpan={8} className="px-6 py-8 text-center text-[#8a8a8a]">
                       No safe picks available.
@@ -127,13 +159,15 @@ const SafePicks: React.FC = () => {
                   </tr>
                 ) : (
                   filteredPicks.map((pick) => {
-                    const [teamA, teamB] = getTeams(pick.title);
+                    const [teamA, teamB] = getTeams(pick.matchup);
                     return (
                       <tr key={pick.id} className="hover:bg-[#232b3e]/30 transition-colors">
                         <td className="px-6 py-4 whitespace-nowrap">
                           <div className="flex items-center gap-2">
                             <span className="text-lg">
-                              {pick.sport === 'Basketball' ? '🏀' : pick.sport === 'Football' ? '⚽' : '🎯'}
+                              {pick.sport === 'Basketball' || pick.sport === 'NBA' ? '🏀' : 
+                               pick.sport === 'Football' || pick.sport === 'NFL' ? '🏈' : 
+                               pick.sport === 'Baseball' || pick.sport === 'MLB' ? '⚾' : '🎯'}
                             </span>
                             <span className="text-sm font-medium text-[#f5f6fa]">{pick.sport}</span>
                           </div>
@@ -162,18 +196,24 @@ const SafePicks: React.FC = () => {
                           <span className="text-sm font-medium text-blue-300">{pick.odds}</span>
                         </td>
                         <td className="px-6 py-4 whitespace-nowrap">
-                          <span className="text-sm font-bold text-blue-400">{pick.histWinRate}%</span>
+                          <span className="text-sm font-bold text-blue-400">{pick.historical_win_rate}%</span>
                         </td>
                         <td className="px-6 py-4 whitespace-nowrap">
                           <span className="text-sm text-[#a0aec0]">{formatDate(pick.date)}</span>
                         </td>
                         <td className="px-6 py-4 whitespace-nowrap">
-                          <button
-                            onClick={() => handleAddToBets(pick.id)}
-                            className="bg-gold text-[#232b3e] px-3 py-1 rounded-lg text-xs font-semibold hover:bg-primary hover:text-gold transition-colors"
-                          >
-                            Add to Your Bets
-                          </button>
+                          {(() => {
+                            const isAdded = useAppSelector(selectIsBetAdded(pick.id, 'safepicks'));
+                            return (
+                              <button
+                                onClick={() => handleAddToBets(pick)}
+                                className={`${isAdded ? 'bg-green-500 text-white' : 'bg-gold text-[#FFFFFF]'} px-3 py-1 rounded-lg text-xs font-semibold transition-colors`}
+                                disabled={isAdded}
+                              >
+                                {isAdded ? 'Added to Your Bets' : 'Add to Your Bets'}
+                              </button>
+                            );
+                          })()}
                         </td>
                       </tr>
                     );
