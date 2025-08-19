@@ -25,7 +25,7 @@ class MLBAIPredictor:
         self.df = pd.read_csv(csv_path)
         
         # Convert date to datetime
-        self.df['Date'] = pd.to_datetime(self.df['Date'])
+        se .df['Date'] = pd.to_datetime(self.df['Date'])
         
         # Create target variables
         self.create_target_variables()
@@ -741,7 +741,7 @@ def main():
     predictor = MLBAIPredictor()
     
     # Load and preprocess data
-    df = predictor.load_and_preprocess_data('c_merged_data.csv')
+    df = predictor.load_and_preprocess_data('final_merged_data.csv')
     
     # Train models
     predictor.train_models()
