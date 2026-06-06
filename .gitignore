@@ -13,11 +13,10 @@ node_modules/
 out/
 build/
 
-# Environment & secrets
+# Environment & secrets (except backend db config which is intentionally tracked)
 .env
 .env.*
 *.env
-backend/internal/db/.env
 
 # Clerk temp files
 .clerk/
@@ -29,14 +28,9 @@ __pycache__/
 *.pyo
 *.pyd
 .Python
-*.pkl
 .venv/
 venv/
 env/
-
-# ML artifacts (large binary files)
-*.pkl
-*.csv
 
 # OS
 .DS_Store
