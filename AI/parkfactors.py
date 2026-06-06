@@ -1,109 +1,100 @@
-
-
-
-
-
-
-
-"https://baseballsavant.mlb.com/leaderboard/statcast-park-factors?type=year&year=2021&batSide=&stat=index_wOBA&condition=All&rolling=1&parks=mlb"
-from selenium import webdriver
-from selenium.webdriver.chrome.service import Service
-from selenium.webdriver.chrome.options import Options
-from selenium.webdriver.common.by import By
-from selenium.webdriver.support.ui import WebDriverWait
-from selenium.webdriver.support import expected_conditions as EC
-from selenium.common.exceptions import TimeoutException, WebDriverException
+import asyncio
+from playwright.async_api import async_playwright
 import pandas as pd
 import time
 from datetime import datetime
-import undetected_chromedriver as uc
-import threading
+import os
 
 print("Script started")
 
-# -------- Safe Driver Quit Function --------
-def safe_quit_driver(driver, timeout=5):
-    def quit_driver():
-        try:
-            driver.quit()
-        except:
-            pass
-    thread = threading.Thread(target=quit_driver)
-    thread.daemon = True
-    thread.start()
-    thread.join(timeout)
-    if thread.is_alive():
-        print("[WARNING] Driver quit timed out, forcing cleanup...")
-        try:
-            driver.close()
-        except:
-            pass
+# -------- Browser Setup --------
+async def get_browser():
+    """Initialize and return a Playwright browser instance"""
+    playwright = await async_playwright().start()
+    browser = await playwright.chromium.launch(
+        headless=True,  # Set to False for debugging
+        args=[
+            "--disable-gpu",
+            "--ignore-certificate-errors",
+            "--disable-blink-features=AutomationControlled",
+            "--log-level=3"
+        ]
+    )
+    print("[DEBUG] Playwright browser started successfully.")
+    return playwright, browser
 
-# -------- Chrome Driver Setup --------
-def get_driver():
-    options = uc.ChromeOptions()
-    options.add_argument("--disable-gpu")
-    options.add_argument("--ignore-certificate-errors")
-    options.add_argument("--disable-blink-features=AutomationControlled")
-    options.add_argument("--log-level=3")
-    options.add_argument("user-agent=Mozilla/5.0 (Windows NT 10.0; Win64; x64)")
-    print("[DEBUG] Using undetected-chromedriver")
-    driver = uc.Chrome(options=options)
-    print("[DEBUG] Chrome driver started successfully.")
-    return driver
-
-# -------- Retry Logic for driver.get() --------
-def load_url_with_retry(driver, url, retries=3):
+# -------- Load URL with Retry --------
+async def load_url_with_retry(page, url, retries=3):
+    """Load URL with retry logic for network issues"""
     for attempt in range(retries):
         try:
             print(f"[DEBUG] Attempting to load URL: {url}")
-            driver.get(url)
+            await page.goto(url, wait_until="networkidle", timeout=30000)
             print("[DEBUG] Page loaded successfully.")
             return True
-        except TimeoutException:
-            print(f"⏱ Timeout loading {url}. Retrying ({attempt+1}/{retries})...")
-            time.sleep(3)
-        except WebDriverException as e:
-            print(f"❌ WebDriver error: {e}")
-            return False
-    print(f"[ERROR] Failed to load URL after {retries} attempts.")
+        except Exception as e:
+            print(f"⏱ Error loading {url}. Retrying ({attempt+1}/{retries})... Error: {e}")
+            if attempt < retries - 1:
+                await asyncio.sleep(3)
+            else:
+                print(f"[ERROR] Failed to load URL after {retries} attempts.")
+                return False
     return False
 
 # -------- Wait for Table --------
-def wait_for_table(driver, timeout=20):
+async def wait_for_table(page, timeout=20000):
+    """Wait for table to appear on the page"""
     print("[DEBUG] Waiting for table to appear...")
     try:
-        WebDriverWait(driver, timeout).until(
-            EC.presence_of_element_located((By.TAG_NAME, "table"))
-        )
+        await page.wait_for_selector("table", timeout=timeout)
         print("[DEBUG] Table found.")
         return True
     except Exception as e:
-        print(f"[ERROR] Table did not appear within {timeout} seconds: {e}")
+        print(f"[ERROR] Table did not appear within {timeout}ms: {e}")
         return False
 
 # -------- Extract Table Data --------
-def extract_table_data(driver):
+async def extract_table_data(page):
+    """Extract table headers and data from the page"""
     try:
-        tables = driver.find_elements(By.TAG_NAME, "table")  # Only print first 500 chars
-         
-        table = tables[15]
+        # Get all tables on the page
+        tables = await page.query_selector_all("table")
+        print(f"[DEBUG] Found {len(tables)} tables on the page")
+        
+        # Use the 16th table (index 15) as in the original script
+        if len(tables) < 16:
+            print(f"[WARNING] Expected at least 16 tables, found {len(tables)}")
+            return [], []
+            
+        table = tables[16]
+        
         # Extract headers
-        header_thead = table.find_element(By.TAG_NAME, "thead")
-        header_elems = header_thead.find_elements(By.TAG_NAME, "th")
-        headers = [h.text.strip() for h in header_elems if h.text.strip()]
+        header_elems = await table.query_selector_all("thead th")
+        headers = []
+        for h in header_elems:
+            text = await h.text_content()
+            if text and text.strip():
+                headers.append(text.strip())
+        
+        # Remove "Rk." if it's the first header
         if headers and headers[0] == "Rk.":
             headers = headers[1:]
+            
         print(f"[DEBUG] Headers: {headers}")
-        print(f"")
+        
         # Extract data rows
-        body = table.find_element(By.TAG_NAME, "tbody")
-        row_elems = body.find_elements(By.TAG_NAME, "tr")
-
+        row_elems = await table.query_selector_all("tbody tr")
         rows = []
+        
         for row in row_elems:
-            cols = row.find_elements(By.TAG_NAME, "span")
-            cell_texts = [td.text.strip() for td in cols]
+            # Find all span elements in the row
+            span_elems = await row.query_selector_all("span")
+            cell_texts = []
+            for span in span_elems:
+                text = await span.text_content()
+                if text:
+                    cell_texts.append(text.strip())
+            
             if any(cell_texts):  # Make sure row has at least one non-empty cell
                 rows.append(cell_texts)
 
@@ -115,39 +106,76 @@ def extract_table_data(driver):
     except Exception as e:
         print(f"[ERROR] Exception while extracting table data: {e}")
         return [], []
-    
+
 # -------- Main Scrape Function --------
-def scrape(season):
+async def scrape(season):
+    """Main scraping function for a specific season"""
     url = (
         f"https://baseballsavant.mlb.com/leaderboard/statcast-park-factors?type=year&year={season}&batSide=&stat=index_wOBA&condition=All&rolling=1&parks=mlb"
     )
 
-    print(f"[DEBUG] Scrapping park factors from {season}")
-    driver = get_driver()
-    driver.set_page_load_timeout(20)
-    if not load_url_with_retry(driver, url):
-        print("❌ Failed to load page.")
-        safe_quit_driver(driver)
-        return
-    if not wait_for_table(driver, timeout=30):
-        print("❌ Table did not load. Exiting.")
-        safe_quit_driver(driver)
-        return
-    time.sleep(5)
-    headers, rows = extract_table_data(driver)
-    if not headers or not rows:
-        print("⚠️ No data extracted.")
-    else:
-        try:
-            df = pd.DataFrame(rows, columns=headers)
-            df.to_csv(f"./parkfactors/parkfactors_{season}.csv", index=False)
-            print(f"✅ Saved parkfactors_{season}.csv")
-        except Exception as e:
-            print(f"[ERROR] Could not save CSV: {e}")
-    safe_quit_driver(driver)
-# -------- Seasons Configuration --------
+    print(f"[DEBUG] Scraping park factors from {season}")
+    
+    playwright, browser = await get_browser()
+    
+    try:
+        # Create a new page
+        page = await browser.new_page()
+        
+        # Set user agent
+        await page.set_extra_http_headers({
+            "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/91.0.4472.124 Safari/537.36"
+        })
+        
+        # Load the page
+        if not await load_url_with_retry(page, url):
+            print("❌ Failed to load page.")
+            return
+            
+        # Wait for table to appear
+        if not await wait_for_table(page, timeout=30000):
+            print("❌ Table did not load. Exiting.")
+            return
+            
+        # Wait a bit for any dynamic content
+        await page.wait_for_timeout(5000)
+        
+        # Extract data
+        headers, rows = await extract_table_data(page)
+        
+        if not headers or not rows:
+            print("⚠️ No data extracted.")
+        else:
+            try:
+                # Create output directory if it doesn't exist
+                os.makedirs("./parkfactors", exist_ok=True)
+                
+                df = pd.DataFrame(rows, columns=headers)
+                df.to_csv(f"./parkfactors/parkfactors_{season}.csv", index=False)
+                print(f"✅ Saved parkfactors_{season}.csv")
+            except Exception as e:
+                print(f"[ERROR] Could not save CSV: {e}")
+                
+    except Exception as e:
+        print(f"[ERROR] Error during scraping: {e}")
+    finally:
+        # Clean up
+        await browser.close()
+        await playwright.stop()
 
+# -------- Main Execution --------
+async def main():
+    """Main function to run the scraper for all seasons"""
+    seasons = [2021, 2022, 2023, 2024, 2025]
+    
+    for season in seasons:
+        print(f"\n{'='*50}")
+        print(f"Processing season: {season}")
+        print(f"{'='*50}")
+        await scrape(season)
+        # Small delay between seasons
+        await asyncio.sleep(2)
 
-seasons = [2021,2022,2023,2024,2025]
-for season in seasons:
-    scrape(season)
+# Run the async main function
+if __name__ == "__main__":
+    asyncio.run(main())

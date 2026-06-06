@@ -1,21 +1,18 @@
 package handlers
 
 import (
-    "net/http"
-
-    "github.com/gin-gonic/gin"
-    "github.com/jswax/BetGenie/internal/services"
+	"encoding/json"
+	"net/http"
+	"time"
 )
 
-func Health(c *gin.Context) {
-    _, _, err := services.SBClient.
-        From("picks").
-        Select("id", "exact", false).
-        Limit(1, "").
-        Execute()
-    if err != nil {
-        c.JSON(http.StatusInternalServerError, gin.H{"status": "supabase error", "message": err.Error()})
-        return
-    }
-    c.JSON(http.StatusOK, gin.H{"status": "ok"})
-}
+func Health(w http.ResponseWriter, r *http.Request) {
+	// Health check endpoint
+	w.Header().Set("Content-Type", "application/json")
+	json.NewEncoder(w).Encode(map[string]interface{}{
+		"status": "healthy",
+		"timestamp": time.Now().Format(time.RFC3339),
+		"service": "BetGenie API",
+		"version": "1.0.0",
+	})
+} 

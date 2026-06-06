@@ -1,0 +1,2 @@
+# FortuneAI
+Ai

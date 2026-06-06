@@ -1,5 +1,5 @@
 "use client";
-import React, { useState, useMemo } from 'react';
+import React, { useState, useMemo, useEffect } from 'react';
 import genielogo from '@/images/genielogo.png';
 import DashboardLayout from '../dashboard-layout';
 import { useAppDispatch, useAppSelector } from '@/store/hooks';
@@ -8,10 +8,10 @@ import { addBet, selectIsBetAdded } from '@/store/betsSlice';
 interface Pick {
   id: number;
   sport: string;
-  title: string;
-  prediction: string;
+  matchup: string;
+  pick: string;
   confidence: number;
-  odds: number;
+  odds: string;
   date: string; // ISO string (e.g., "2024-04-25")
 }
 
@@ -54,116 +54,7 @@ Multiple predictions bundled together (higher risk/reward)
 Example: "Lakers win + Over 210.5 total points"
 `;
 
-const picks: Pick[] = [
-  {
-    id: 1,
-    sport: "Football",
-    title: "Manchester United vs Chelsea",
-    prediction: "Manchester United to win",
-    confidence: 72,
-    odds: 2.10,
-    date: "2024-04-25",
-  },
-  {
-    id: 2,
-    sport: "Basketball",
-    title: "Lakers vs Nets",
-    prediction: "Lakers to win",
-    confidence: 68,
-    odds: 1.35,
-    date: "2024-04-25",
-  },
-  {
-    id: 3,
-    sport: "Basketball",
-    title: "Suns vs Clippers",
-    prediction: "Suns to win",
-    confidence: 78,
-    odds: 1.35,
-    date: "2024-04-25",
-  },
-  {
-    id: 4,
-    sport: "Football",
-    title: "Real Madrid vs Barcelona",
-    prediction: "Real Madrid to win",
-    confidence: 63,
-    odds: 2.50,
-    date: "2024-04-26",
-  },
-  {
-    id: 5,
-    sport: "Basketball",
-    title: "Heat vs Bucks",
-    prediction: "Bucks to win",
-    confidence: 70,
-    odds: 1.75,
-    date: "2024-04-26",
-  },
-  {
-    id: 6,
-    sport: "Football",
-    title: "Arsenal vs Tottenham",
-    prediction: "Arsenal to win",
-    confidence: 65,
-    odds: 2.40,
-    date: "2024-04-27",
-  },
-  {
-    id: 7,
-    sport: "Basketball",
-    title: "76ers vs Knicks",
-    prediction: "76ers to win",
-    confidence: 60,
-    odds: 2.20,
-    date: "2024-04-27",
-  },
-  {
-    id: 8,
-    sport: "Football",
-    title: "Juventus vs Napoli",
-    prediction: "Draw",
-    confidence: 58,
-    odds: 3.50,
-    date: "2024-04-27",
-  },
-  {
-    id: 9,
-    sport: "Basketball",
-    title: "Warriors vs Nuggets",
-    prediction: "Warriors to win",
-    confidence: 88,
-    odds: 1.90,
-    date: "2024-04-27",
-  },
-  {
-    id: 10,
-    sport: "Football",
-    title: "Liverpool vs Manchester City",
-    prediction: "Liverpool to win",
-    confidence: 75,
-    odds: 2.15,
-    date: "2024-04-28",
-  },
-  {
-    id: 11,
-    sport: "Basketball",
-    title: "Celtics vs Heat",
-    prediction: "Celtics -4.5",
-    confidence: 82,
-    odds: 1.95,
-    date: "2024-04-28",
-  },
-  {
-    id: 12,
-    sport: "Football",
-    title: "Bayern Munich vs Dortmund",
-    prediction: "Bayern Munich to win",
-    confidence: 80,
-    odds: 1.65,
-    date: "2024-04-28",
-  },
-];
+
 
 // Dummy data for ticker
 const tickerScores = [
@@ -214,8 +105,16 @@ function formatDate(isoDate: string): string {
 
 // Helper to extract team names from title
 function getTeams(title: string) {
-  const vs = title.split(/ vs | v | vs. | - /i);
-  return vs.length === 2 ? vs : [title, ''];
+  const vs = title.split(/ vs | v | vs\. | - /i);
+  if (vs.length === 2) {
+    return [vs[0].trim(), vs[1].trim()];
+  }
+  // If no proper vs format, try to create a reasonable display
+  if (title.length > 10) {
+    const mid = Math.floor(title.length / 2);
+    return [title.substring(0, mid).trim(), title.substring(mid).trim()];
+  }
+  return [title, 'TBD'];
 }
 
 const sportsTabs = [
@@ -226,6 +125,68 @@ const sportsTabs = [
   { label: 'MLB', icon: '⚾' },
 ];
 
+// Separate component for each pick row to fix hooks issue
+const PickRow: React.FC<{pick: Pick, onAddToBets: (pick: Pick) => void}> = ({ pick, onAddToBets }) => {
+  const isAdded = useAppSelector(selectIsBetAdded(pick.id, 'aipicks'));
+  const [teamA, teamB] = getTeams(pick.matchup);
+  
+  return (
+    <tr className="hover:bg-[#232b3e]/30 transition-colors">
+      <td className="px-6 py-4 whitespace-nowrap">
+        <div className="flex items-center gap-2">
+          <span className="text-lg">
+            {pick.sport === 'Basketball' || pick.sport === 'NBA' ? '🏀' : 
+             pick.sport === 'Football' || pick.sport === 'NFL' ? '🏈' : 
+             pick.sport === 'Baseball' || pick.sport === 'MLB' ? '⚾' : '🎯'}
+          </span>
+          <span className="text-sm font-medium text-[#f5f6fa]">{pick.sport}</span>
+        </div>
+      </td>
+      <td className="px-6 py-4 whitespace-nowrap">
+        <div className="flex items-center gap-3">
+          <img src={teamLogos[teamA] || genielogo.src} alt={teamA} className="w-6 h-6 rounded-full bg-[#232b3e] object-contain" />
+          <span className="text-sm font-medium text-[#f5f6fa]">{teamA}</span>
+          <span className="text-[#a0aec0] font-bold">vs</span>
+          <span className="text-sm font-medium text-[#f5f6fa]">{teamB}</span>
+          <img src={teamLogos[teamB] || genielogo.src} alt={teamB} className="w-6 h-6 rounded-full bg-[#232b3e] object-contain" />
+        </div>
+      </td>
+      <td className="px-6 py-4 whitespace-nowrap">
+        <span className="text-sm font-bold text-green-400">{pick.pick}</span>
+      </td>
+      <td className="px-6 py-4 whitespace-nowrap">
+        <div className="flex items-center gap-2">
+          <span className="text-sm font-medium text-[#f5f6fa]">{pick.confidence}%</span>
+          <div className="w-16 h-2 bg-[#232b3e] rounded-full overflow-hidden">
+            <div
+              className="h-2 bg-green-400 rounded-full transition-all"
+              style={{ width: `${pick.confidence}%` }}
+            />
+          </div>
+          {pick.confidence >= 80 && (
+            <span className="text-xs bg-primary text-[#232b3e] px-2 py-1 rounded-full font-bold">HOT</span>
+          )}
+        </div>
+      </td>
+      <td className="px-6 py-4 whitespace-nowrap">
+        <span className="text-sm font-medium text-primary">{pick.odds}</span>
+      </td>
+      <td className="px-6 py-4 whitespace-nowrap">
+        <span className="text-sm text-[#a0aec0]">{formatDate(pick.date)}</span>
+      </td>
+      <td className="px-6 py-4 whitespace-nowrap">
+        <button
+          onClick={() => onAddToBets(pick)}
+          className={`${isAdded ? 'bg-green-500 text-white' : 'bg-yellow-500 text-[#FFFFFF]'} px-3 py-1 rounded-lg text-xs font-semibold transition-colors`}
+          disabled={isAdded}
+        >
+          {isAdded ? 'Added to Your Bets' : 'Add to Your Bets'}
+        </button>
+      </td>
+    </tr>
+  );
+};
+
 const AiPicks: React.FC = () => {
   const dispatch = useAppDispatch();
   const [sportTab, setSportTab] = useState('All');
@@ -233,21 +194,90 @@ const AiPicks: React.FC = () => {
   const [oddsMin, setOddsMin] = useState('');
   const [oddsMax, setOddsMax] = useState('');
   const [confidence, setConfidence] = useState('');
+  const [picks, setPicks] = useState<Pick[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
+
+  // Fetch AI picks from backend
+  useEffect(() => {
+    const fetchAIPicks = async () => {
+      try {
+        setLoading(true);
+        const response = await fetch('http://localhost:8080/aipicks');
+        
+        if (!response.ok) {
+          throw new Error(`HTTP error! status: ${response.status}`);
+        }
+        
+        const data = await response.json();
+        console.log('Raw backend data:', data);
+        
+        // Transform backend data to match frontend interface
+        const transformedPicks = data.map((pick: any, index: number) => {
+          // Handle date conversion from backend timestamp
+          let dateStr = new Date().toISOString().split('T')[0]; // default to today
+          if (pick.date) {
+            try {
+              if (pick.date.includes('T')) {
+                // Backend sends full timestamp like "1111-11-11T00:00:00Z"
+                dateStr = pick.date.split('T')[0];
+              } else {
+                dateStr = pick.date;
+              }
+            } catch (err) {
+              console.warn('Date parsing error:', err);
+            }
+          }
+          
+          return {
+            id: index + 1,
+            sport: pick.sport || 'Unknown',
+            matchup: pick.matchup || 'TBD vs TBD', // Ensure proper format for getTeams
+            pick: pick.pick || 'TBD',
+            confidence: pick.confidence || 0,
+            odds: pick.odds || '+100',
+            date: dateStr
+          };
+        });
+        
+        console.log('Transformed picks:', transformedPicks);
+        console.log('Sample transformed pick:', transformedPicks[0]);
+        setPicks(transformedPicks);
+        console.log('✅ Picks state updated, length:', transformedPicks.length);
+        setError(null);
+      } catch (err) {
+        console.error('Error fetching AI picks:', err);
+        setError('Failed to load AI picks. Please try again later.');
+        // Fallback to empty array
+        setPicks([]);
+      } finally {
+        setLoading(false);
+      }
+    };
+
+    fetchAIPicks();
+  }, []);
 
   const handleAddToBets = (pick: Pick) => {
     dispatch(addBet({
       id: pick.id,
       sport: pick.sport,
-      title: pick.title,
-      prediction: pick.prediction,
+      title: pick.matchup,
+      prediction: pick.pick,
       confidence: pick.confidence,
-      odds: pick.odds,
+      odds: typeof pick.odds === 'string' ? parseFloat(pick.odds.replace(/[^\d.-]/g, '')) || 0 : pick.odds,
       date: pick.date,
       source: 'aipicks'
     }));
   };
 
   const filteredPicks = useMemo(() => {
+    console.log('🔍 Filtering picks:', {
+      totalPicks: picks.length,
+      sportTab,
+      filters: { dateFilter, oddsMin, oddsMax, confidence }
+    });
+    
     let result = picks.slice();
     if (sportTab !== 'All') {
       result = result.filter((p) => p.sport.toLowerCase() === sportTab.toLowerCase());
@@ -257,18 +287,26 @@ const AiPicks: React.FC = () => {
     }
     const minVal = parseFloat(oddsMin);
     if (!isNaN(minVal)) {
-      result = result.filter((p) => p.odds >= minVal);
+      result = result.filter((p) => {
+        const numericOdds = typeof p.odds === 'string' ? parseFloat(p.odds.replace(/[^\d.-]/g, '')) || 0 : p.odds;
+        return numericOdds >= minVal;
+      });
     }
     const maxVal = parseFloat(oddsMax);
     if (!isNaN(maxVal)) {
-      result = result.filter((p) => p.odds <= maxVal);
+      result = result.filter((p) => {
+        const numericOdds = typeof p.odds === 'string' ? parseFloat(p.odds.replace(/[^\d.-]/g, '')) || 0 : p.odds;
+        return numericOdds <= maxVal;
+      });
     }
     const confVal = parseFloat(confidence);
     if (!isNaN(confVal)) {
       result = result.filter((p) => p.confidence >= confVal);
     }
+    
+    console.log('✅ Final filtered picks:', result.length);
     return result;
-  }, [sportTab, dateFilter, oddsMin, oddsMax, confidence]);
+  }, [picks, sportTab, dateFilter, oddsMin, oddsMax, confidence]);
 
   return (
     <DashboardLayout>
@@ -348,74 +386,26 @@ const AiPicks: React.FC = () => {
                 </tr>
               </thead>
               <tbody className="divide-y divide-[#232b3e]">
-                {filteredPicks.length === 0 ? (
+                {loading ? (
+                  <tr>
+                    <td colSpan={7} className="px-6 py-8 text-center text-[#8a8a8a]">
+                      Loading AI picks...
+                    </td>
+                  </tr>
+                ) : error ? (
+                  <tr>
+                    <td colSpan={7} className="px-6 py-8 text-center text-red-400">
+                      {error}
+                    </td>
+                  </tr>
+                ) : filteredPicks.length === 0 ? (
                   <tr>
                     <td colSpan={7} className="px-6 py-8 text-center text-[#8a8a8a]">
                       No picks match the filter criteria.
                     </td>
                   </tr>
                 ) : (
-                  filteredPicks.map((pick) => {
-                    const [teamA, teamB] = getTeams(pick.title);
-                    return (
-                      <tr key={pick.id} className="hover:bg-[#232b3e]/30 transition-colors">
-                        <td className="px-6 py-4 whitespace-nowrap">
-                          <div className="flex items-center gap-2">
-                            <span className="text-lg">
-                              {pick.sport === 'Basketball' ? '🏀' : pick.sport === 'Football' ? '⚽' : '🎯'}
-                            </span>
-                            <span className="text-sm font-medium text-[#f5f6fa]">{pick.sport}</span>
-                          </div>
-                        </td>
-                        <td className="px-6 py-4 whitespace-nowrap">
-                          <div className="flex items-center gap-3">
-                            <img src={teamLogos[teamA] || genielogo.src} alt={teamA} className="w-6 h-6 rounded-full bg-[#232b3e] object-contain" />
-                            <span className="text-sm font-medium text-[#f5f6fa]">{teamA}</span>
-                            <span className="text-[#a0aec0] font-bold">vs</span>
-                            <span className="text-sm font-medium text-[#f5f6fa]">{teamB}</span>
-                            <img src={teamLogos[teamB] || genielogo.src} alt={teamB} className="w-6 h-6 rounded-full bg-[#232b3e] object-contain" />
-                          </div>
-                        </td>
-                        <td className="px-6 py-4 whitespace-nowrap">
-                          <span className="text-sm font-bold text-green-400">{pick.prediction}</span>
-                        </td>
-                        <td className="px-6 py-4 whitespace-nowrap">
-                          <div className="flex items-center gap-2">
-                            <span className="text-sm font-medium text-[#f5f6fa]">{pick.confidence}%</span>
-                            <div className="w-16 h-2 bg-[#232b3e] rounded-full overflow-hidden">
-                              <div
-                                className="h-2 bg-green-400 rounded-full transition-all"
-                                style={{ width: `${pick.confidence}%` }}
-                              />
-                            </div>
-                            {pick.confidence >= 80 && (
-                              <span className="text-xs bg-primary text-[#232b3e] px-2 py-1 rounded-full font-bold">HOT</span>
-                            )}
-                          </div>
-                        </td>
-                        <td className="px-6 py-4 whitespace-nowrap">
-                          <span className="text-sm font-medium text-primary">{pick.odds.toFixed(2)}</span>
-                        </td>
-                        <td className="px-6 py-4 whitespace-nowrap">
-                          <span className="text-sm text-[#a0aec0]">{formatDate(pick.date)}</span>
-                        </td>
-                        <td className="px-6 py-4 whitespace-nowrap">
-                          {(() => {
-                            const isAdded = useAppSelector(selectIsBetAdded(pick.id, 'aipicks'));
-                            return (
-                              <button
-                                onClick={() => handleAddToBets(pick)}
-                                className={`${isAdded ? 'bg-green-500 text-white' : 'bg-yellow-500 text-[#FFFFFF]'} px-3 py-1 rounded-lg text-xs font-semibold transition-colors`}
-                                disabled={isAdded}
-                              >
-                                {isAdded ? 'Added to Your Bets' : 'Add to Your Bets'}
-                              </button>
-                            );
-                          })()}
-                        </td>
-                      </tr>
-                    );
-                  })
+                  filteredPicks.map((pick) => <PickRow key={pick.id} pick={pick} onAddToBets={handleAddToBets} />)
                 )}
               </tbody>
             </table>
